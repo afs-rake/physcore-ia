@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
-  ChevronsUpDown,
   FileCheck2,
   Zap,
   Calculator,
-  CheckCircle2,
   GraduationCap,
 } from 'lucide-react';
 import { materialsData } from './data/materialsData';
 import type { AuthenticEssayProblem, FlashcardConfidence, StoredProgress, TabId } from './types/physics';
 import { Navbar } from './components/Navbar';
-import { ModuleCard } from './components/ModuleCard';
+import { MateriStudio } from './components/materi/MateriStudio';
 import { ExamSimulator } from './components/ExamSimulator';
 import { FlashcardDrill } from './components/FlashcardDrill';
 import { FormulaViewer } from './components/FormulaViewer';
@@ -45,7 +43,6 @@ function loadProgress(): StoredProgress {
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('modules');
   const [progress, setProgress] = useState<StoredProgress>(loadProgress);
-  const [openModuleIds, setOpenModuleIds] = useState<string[]>([materialsData[0].id]);
 
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
@@ -133,17 +130,6 @@ export function App() {
     });
   };
 
-  const toggleModuleOpen = (id: string) => {
-    setOpenModuleIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const allExpanded = openModuleIds.length === materialsData.length;
-  const toggleAllModules = () => {
-    setOpenModuleIds(allExpanded ? [] : materialsData.map((m) => m.id));
-  };
-
   const toggleBookmark = (id: string) => {
     setProgress((prev) => {
       const exists = prev.bookmarkedQuestions.includes(id);
@@ -226,14 +212,14 @@ export function App() {
               FI-1101 FISIKA DASAR IA · MINGGU 5 S.D. MINGGU 11
             </div>
             <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {activeTab === 'modules' && 'Modul Materi & Ringkasan Silabus Ujian 2'}
+              {activeTab === 'modules' && 'Visual Physics Studio — Materi Interaktif Minggu 05–11'}
               {activeTab === 'exam' && 'Simulasi UAS & CBT — Bank Soal Rubrik CPMK'}
               {activeTab === 'flashcards' && 'Flashcard Drill — 22 Kartu Konsep & Jebakan'}
               {activeTab === 'formulas' && 'Formula Vault & 4 Kalkulator Verifikasi'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               {activeTab === 'modules' &&
-                'Tujuh modul lengkap dari Momentum Linear & Roket hingga Mekanika Fluida & Bendungan, lengkap dengan legenda variabel, resep pengerjaan esai, dan peringatan errata.'}
+                'Eksplorasi 7 lab fisika interaktif real-time, bedah anatomi rumus & syarat batas, skema FBD beranotasi, serta perbandingan visual Salah vs. Benar khas UAS FI-1101.'}
               {activeTab === 'exam' &&
                 'Set A: 5 soal esai latihan Ujian 2 (100 poin + rubrik CPMK & diagram SVG) dan Set B: 7 soal drill tambahan mencakup seluruh silabus Minggu 5–11.'}
               {activeTab === 'flashcards' &&
@@ -273,41 +259,15 @@ export function App() {
           )}
         </section>
 
-        {/* Tab 1: Modul Materi */}
+        {/* Tab 1: Explorable Visual Physics Studio (Materi) */}
         {activeTab === 'modules' && (
-          <section aria-label="Daftar Modul Silabus" className="space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
-                {progress.completedModules.length} dari {materialsData.length} modul dikuasai (3/3)
-              </span>
-
-              <button
-                type="button"
-                aria-expanded={allExpanded}
-                onClick={toggleAllModules}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50 transition-colors"
-              >
-                <ChevronsUpDown className="w-3.5 h-3.5" aria-hidden="true" />
-                {allExpanded ? 'Tutup Semua' : 'Buka Semua'}
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {materialsData.map((mod) => (
-                <ModuleCard
-                  key={mod.id}
-                  module={mod}
-                  isCompleted={progress.completedModules.includes(mod.id)}
-                  moduleChecks={progress.moduleChecks}
-                  isOpen={openModuleIds.includes(mod.id)}
-                  onToggleOpen={() => toggleModuleOpen(mod.id)}
-                  onToggleComplete={toggleModuleComplete}
-                  onToggleSubCheck={toggleSubCheck}
-                />
-              ))}
-            </div>
-          </section>
+          <MateriStudio
+            modules={materialsData}
+            completedModules={progress.completedModules}
+            moduleChecks={progress.moduleChecks}
+            onToggleComplete={toggleModuleComplete}
+            onToggleSubCheck={toggleSubCheck}
+          />
         )}
 
         {/* Tab 2: Simulasi UAS */}

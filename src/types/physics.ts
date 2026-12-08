@@ -21,9 +21,53 @@ export interface ModuleVariable {
   unit: string;
 }
 
+export type SymbolAccent = 'cyan' | 'indigo' | 'emerald' | 'amber' | 'rose';
+
+export interface FormulaPart {
+  symbol: string;
+  meaning: string;
+  unit: string;
+  accent: SymbolAccent;
+}
+
+export interface FormulaDissection {
+  id: string;
+  title: string;
+  latex: string;
+  boundaryCondition: string;
+  boundaryTone: 'emerald' | 'amber' | 'cyan';
+  derivationFlow: string[];
+  parts: FormulaPart[];
+}
+
+export interface ExamTrapPair {
+  id: string;
+  title: string;
+  wrongLabel: string;
+  wrongBody: string;
+  wrongLatex?: string;
+  rightLabel: string;
+  rightBody: string;
+  rightLatex?: string;
+}
+
+export interface FbdCaseInfo {
+  title: string;
+  subtitle: string;
+  coordinateNote: string;
+  vectorLegend: {
+    symbol: string;
+    label: string;
+    colorHex: string;
+  }[];
+  secondaryNote?: string;
+}
+
 export interface ModuleItem {
   id: string;
   number: string;
+  weekNumber: string;
+  shortTitle: string;
   chapterCode: string;
   title: string;
   subtitle: string;
@@ -32,11 +76,15 @@ export interface ModuleItem {
   estimatedMinutes: number;
   phenomena: string[];
   overview: string;
+  visualLabTitle: string;
+  visualLabSubtitle: string;
+  visualLabInsight: string;
   coreConcepts: {
     heading: string;
     body: string;
     formula?: string;
   }[];
+  formulaDissections: FormulaDissection[];
   keyFormulas: KeyFormula[];
   variables: ModuleVariable[];
   inertiaTable?: {
@@ -44,8 +92,10 @@ export interface ModuleItem {
     axis: string;
     formula: string;
   }[];
+  fbdCase: FbdCaseInfo;
   playbook: string[];
   examTraps: string[];
+  examTrapPairs: ExamTrapPair[];
   workedMicroExample: {
     prompt: string;
     solution: string;
