@@ -240,8 +240,8 @@ export const Lab11Fluida: React.FC = () => {
             <text x={tankRight + 12} y={waterSurfaceY + 8} className="fill-indigo-700 dark:fill-indigo-300 font-mono text-[10px] font-bold">
               P(y)=P₀+ρgy
             </text>
-            <text x={tankRight + 12} y={tankBottom + 14} className="fill-indigo-700 dark:fill-indigo-300 font-mono text-[9px] font-semibold">
-              Makin dalam → P makin besar
+            <text x={tankRight + 12} y={tankBottom + 14} className="fill-indigo-700 dark:fill-indigo-300 font-mono text-[9.5px] font-semibold">
+              Makin dalam → P ↑
             </text>
 
             {/* Metal Cylinder */}
