@@ -178,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Fixed Mobile Bottom Navigation Bar (App-like thumb navigation on phones & tablets) */}
       <nav
         aria-label="Navigasi Bawah Mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-4 max-w-lg mx-auto px-1 py-1.5">
           {NAV_TABS.map(({ id, shortLabel, icon: Icon }) => {
@@ -192,7 +192,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors min-h-[48px] ${
+                className={`touch-manipulation flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors min-h-[48px] ${
                   isActive
                     ? 'text-indigo-600 dark:text-cyan-400 bg-indigo-50/80 dark:bg-cyan-500/10'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'

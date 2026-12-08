@@ -44,13 +44,32 @@ interface MathTextProps {
   className?: string;
 }
 
+function renderInlineMathOnly(str: string, keyPrefix: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  const mathRegex = /(\$[^$\n]+?\$)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let idx = 0;
+  while ((m = mathRegex.exec(str)) !== null) {
+    if (m.index > last) {
+      out.push(<React.Fragment key={`${keyPrefix}-t-${idx++}`}>{str.slice(last, m.index)}</React.Fragment>);
+    }
+    out.push(<MathTex key={`${keyPrefix}-m-${idx++}`} math={m[0].slice(1, -1).trim()} />);
+    last = mathRegex.lastIndex;
+  }
+  if (last < str.length) {
+    out.push(<React.Fragment key={`${keyPrefix}-t-${idx++}`}>{str.slice(last)}</React.Fragment>);
+  }
+  return out;
+}
+
 /**
- * Parses prose containing $$display math$$, $inline math$, and **bold** spans.
+ * Parses prose containing $$display math$$, $inline math$, **bold** (including nested $math$), and *italic*.
  */
 export const MathText: React.FC<MathTextProps> = React.memo(({ text, className = '' }) => {
   const tokens = useMemo(() => {
-    const result: { type: 'text' | 'bold' | 'inline' | 'display'; value: string }[] = [];
-    const regex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\*\*[^*]+?\*\*)/g;
+    const result: { type: 'text' | 'bold' | 'italic' | 'inline' | 'display'; value: string }[] = [];
+    const regex = /(\$\$[\s\S]+?\$\$|\*\*[^*]+?\*\*|\$[^$\n]+?\$|\*[^*\n]+?\*)/g;
     let lastIndex = 0;
     let match: RegExpExecArray | null;
 
@@ -61,10 +80,12 @@ export const MathText: React.FC<MathTextProps> = React.memo(({ text, className =
       const token = match[0];
       if (token.startsWith('$$') && token.endsWith('$$')) {
         result.push({ type: 'display', value: token.slice(2, -2).trim() });
-      } else if (token.startsWith('$') && token.endsWith('$')) {
-        result.push({ type: 'inline', value: token.slice(1, -1).trim() });
       } else if (token.startsWith('**') && token.endsWith('**')) {
         result.push({ type: 'bold', value: token.slice(2, -2) });
+      } else if (token.startsWith('$') && token.endsWith('$')) {
+        result.push({ type: 'inline', value: token.slice(1, -1).trim() });
+      } else if (token.startsWith('*') && token.endsWith('*')) {
+        result.push({ type: 'italic', value: token.slice(1, -1) });
       }
       lastIndex = regex.lastIndex;
     }
@@ -87,8 +108,15 @@ export const MathText: React.FC<MathTextProps> = React.memo(({ text, className =
         if (tok.type === 'bold') {
           return (
             <strong key={i} className="font-semibold text-slate-900 dark:text-white">
-              {tok.value}
+              {renderInlineMathOnly(tok.value, `b${i}`)}
             </strong>
+          );
+        }
+        if (tok.type === 'italic') {
+          return (
+            <em key={i} className="italic">
+              {renderInlineMathOnly(tok.value, `i${i}`)}
+            </em>
           );
         }
         return <React.Fragment key={i}>{tok.value}</React.Fragment>;

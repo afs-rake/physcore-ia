@@ -217,15 +217,19 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
               onKeyDown={(e) => {
                 if (e.key === 'Enter') setIsFlipped((f) => !f);
               }}
-              aria-label="Klik untuk membalik kartu flashcard"
-              className={`relative min-h-[300px] sm:min-h-[340px] w-full cursor-pointer transition-transform duration-500 transform-style-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl ${
+              aria-label="Ketuk untuk membalik kartu flashcard"
+              className={`grid touch-manipulation min-h-[300px] sm:min-h-[340px] w-full cursor-pointer transition-transform duration-500 transform-style-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl ${
                 isFlipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front Face */}
-              <div className="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-glass-light dark:shadow-glass rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+              <div
+                className={`col-start-1 row-start-1 backface-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-glass-light dark:shadow-glass rounded-2xl p-5 sm:p-8 flex flex-col justify-between ${
+                  isFlipped ? 'pointer-events-none' : ''
+                }`}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
                       {activeCard.category}
                     </span>
@@ -260,12 +264,16 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
 
                 <div className="flex items-center justify-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-400">
                   <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-                  Klik kartu atau tekan Spasi untuk melihat jawaban
+                  Ketuk kartu atau tekan Spasi untuk melihat jawaban
                 </div>
               </div>
 
               {/* Back Face */}
-              <div className="absolute inset-0 backface-hidden rotate-y-180 bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-glass-light dark:shadow-glass rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+              <div
+                className={`col-start-1 row-start-1 backface-hidden rotate-y-180 bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-glass-light dark:shadow-glass rounded-2xl p-5 sm:p-8 flex flex-col justify-between ${
+                  !isFlipped ? 'pointer-events-none' : ''
+                }`}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                     Jawaban & Penurunan Cepat
@@ -275,12 +283,12 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
                   </span>
                 </div>
 
-                <div className="my-auto py-4 space-y-4">
+                <div className="my-auto py-4 space-y-3.5">
                   <div className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed text-center">
                     <MathText text={activeCard.backAnswer} />
                   </div>
                   {activeCard.backFormula && (
-                    <div className="px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-cyan-200">
+                    <div className="px-3 sm:px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-cyan-200 overflow-x-auto">
                       <MathTex math={activeCard.backFormula} display />
                     </div>
                   )}
@@ -290,21 +298,30 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
                 </div>
 
                 <div className="text-center text-xs text-slate-500 dark:text-slate-400">
-                  Klik lagi untuk kembali ke pertanyaan
+                  Ketuk lagi untuk kembali ke pertanyaan
                 </div>
               </div>
             </div>
           </div>
 
           {/* Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={goPrev}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold glass-card hover:border-cyan-500/50 transition-colors"
+              className="touch-manipulation inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass-card hover:border-cyan-500/50 transition-colors"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               Sebelumnya
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsFlipped((f) => !f)}
+              className="touch-manipulation sm:hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 transition-colors"
+            >
+              <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
+              Balik Kartu
             </button>
 
             <div className="flex items-center gap-2">
