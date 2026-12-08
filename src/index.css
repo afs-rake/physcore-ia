@@ -76,7 +76,7 @@
   }
 
   .katex-display {
-    @apply my-3 overflow-x-auto overflow-y-hidden py-1;
+    @apply my-3 max-w-full overflow-x-auto overflow-y-hidden py-1;
   }
 
   .katex {
@@ -91,10 +91,12 @@
 
 .transform-style-3d {
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
 }
 
 .backface-hidden {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .rotate-y-180 {

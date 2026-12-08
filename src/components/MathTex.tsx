@@ -23,7 +23,7 @@ export const MathTex: React.FC<MathTexProps> = React.memo(({ math, display = fal
   if (display) {
     return (
       <div
-        className={`overflow-x-auto overflow-y-hidden py-1 ${className}`}
+        className={`max-w-full overflow-x-auto overflow-y-hidden py-1 ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );

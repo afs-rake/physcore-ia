@@ -209,7 +209,7 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
           </div>
 
           {/* 3D Flip Container */}
-          <div className="perspective-1000">
+          <div className="perspective-1000 w-full max-w-full">
             <div
               role="button"
               tabIndex={0}
@@ -218,18 +218,18 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
                 if (e.key === 'Enter') setIsFlipped((f) => !f);
               }}
               aria-label="Ketuk untuk membalik kartu flashcard"
-              className={`grid touch-manipulation min-h-[300px] sm:min-h-[340px] w-full cursor-pointer transition-transform duration-500 transform-style-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl ${
+              className={`grid grid-cols-1 touch-manipulation min-h-[300px] sm:min-h-[340px] w-full max-w-full cursor-pointer transition-transform duration-500 transform-style-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl ${
                 isFlipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front Face */}
               <div
-                className={`col-start-1 row-start-1 backface-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-glass-light dark:shadow-glass rounded-2xl p-5 sm:p-8 flex flex-col justify-between ${
+                className={`col-start-1 row-start-1 w-full min-w-0 max-w-full overflow-hidden backface-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-glass-light dark:shadow-glass rounded-2xl p-5 sm:p-8 flex flex-col justify-between ${
                   isFlipped ? 'pointer-events-none' : ''
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
                       {activeCard.category}
                     </span>
@@ -246,53 +246,55 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
                     </span>
                   </div>
                   {statusMap[activeCard.id] === 'mastered' && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
                       <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                       Dikuasai
                     </span>
                   )}
                 </div>
 
-                <div className="my-auto py-6 text-center space-y-4">
-                  <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
+                <div className="my-auto py-6 text-center space-y-4 min-w-0 w-full">
+                  <div className="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed break-words">
                     <MathText text={activeCard.frontPrompt} />
                   </div>
                   {activeCard.frontFormula && (
-                    <MathTex math={activeCard.frontFormula} display />
+                    <div className="max-w-full overflow-x-auto text-sm sm:text-base">
+                      <MathTex math={activeCard.frontFormula} display />
+                    </div>
                   )}
                 </div>
 
                 <div className="flex items-center justify-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-400">
-                  <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-                  Ketuk kartu atau tekan Spasi untuk melihat jawaban
+                  <RotateCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Ketuk kartu atau tekan Spasi untuk melihat jawaban</span>
                 </div>
               </div>
 
               {/* Back Face */}
               <div
-                className={`col-start-1 row-start-1 backface-hidden rotate-y-180 bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-glass-light dark:shadow-glass rounded-2xl p-5 sm:p-8 flex flex-col justify-between ${
+                className={`col-start-1 row-start-1 w-full min-w-0 max-w-full overflow-hidden backface-hidden rotate-y-180 bg-white dark:bg-slate-900 border border-emerald-500/40 shadow-glass-light dark:shadow-glass rounded-2xl p-5 sm:p-8 flex flex-col justify-between ${
                   !isFlipped ? 'pointer-events-none' : ''
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
                     Jawaban & Penurunan Cepat
                   </span>
-                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0">
                     {activeCard.category}
                   </span>
                 </div>
 
-                <div className="my-auto py-4 space-y-3.5">
-                  <div className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed text-center">
+                <div className="my-auto py-4 space-y-3.5 min-w-0 w-full">
+                  <div className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed text-center break-words">
                     <MathText text={activeCard.backAnswer} />
                   </div>
                   {activeCard.backFormula && (
-                    <div className="px-3 sm:px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-cyan-200 overflow-x-auto">
+                    <div className="w-full max-w-full px-3 sm:px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-cyan-200 overflow-x-auto text-[13px] sm:text-base">
                       <MathTex math={activeCard.backFormula} display />
                     </div>
                   )}
-                  <div className="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/20 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 text-center">
+                  <div className="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/20 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 text-center break-words">
                     <strong>Key Takeaway:</strong> <MathText text={activeCard.keyTakeaway} />
                   </div>
                 </div>
@@ -305,52 +307,57 @@ export const FlashcardDrill: React.FC<FlashcardDrillProps> = ({ statusMap, onUpd
           </div>
 
           {/* Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={goPrev}
-              className="touch-manipulation inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass-card hover:border-cyan-500/50 transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-              Sebelumnya
-            </button>
+          <div className="space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+            {/* Prev / Flip / Next Row on Mobile */}
+            <div className="grid grid-cols-3 sm:contents gap-2">
+              <button
+                type="button"
+                onClick={goPrev}
+                className="touch-manipulation inline-flex items-center justify-center gap-1 px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass-card hover:border-cyan-500/50 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Kembali</span>
+                <span className="hidden sm:inline">Sebelumnya</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setIsFlipped((f) => !f)}
-              className="touch-manipulation sm:hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 transition-colors"
-            >
-              <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-              Balik Kartu
-            </button>
+              <button
+                type="button"
+                onClick={() => setIsFlipped((f) => !f)}
+                className="touch-manipulation sm:hidden inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 transition-colors"
+              >
+                <RotateCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Balik
+              </button>
 
-            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={goNext}
+                className="touch-manipulation sm:order-last inline-flex items-center justify-center gap-1 px-2.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold glass-card hover:border-cyan-500/50 transition-colors"
+              >
+                <span className="sm:hidden">Lanjut</span>
+                <span className="hidden sm:inline">Berikutnya</span>
+                <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => markCard('review')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-colors"
+                className="touch-manipulation inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-colors"
               >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
                 Perlu Review
               </button>
               <button
                 type="button"
                 onClick={() => markCard('mastered')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors"
+                className="touch-manipulation inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors"
               >
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 Sudah Kuasai
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={goNext}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold glass-card hover:border-cyan-500/50 transition-colors"
-            >
-              Berikutnya
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </button>
           </div>
         </div>
       )}
