@@ -1,0 +1,102 @@
+@import 'katex/dist/katex.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  :root:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Native modal dialog scroll containment & backdrop styling */
+  dialog:modal {
+    overscroll-behavior: contain;
+    max-inline-size: min(94dvw, 56rem);
+    max-block-size: 88dvh;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+  }
+
+  dialog::backdrop {
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(6px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  /* Native details/summary accordion styling */
+  details.physcore-accordion > summary {
+    list-style: none;
+  }
+
+  details.physcore-accordion > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.physcore-accordion::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  details.physcore-accordion:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details.physcore-accordion::details-content {
+      transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/90 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-glass-light dark:shadow-glass;
+  }
+
+  .glass-panel {
+    @apply bg-slate-100/80 dark:bg-slate-900/55 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/70;
+  }
+
+  .katex-display {
+    @apply my-3 overflow-x-auto overflow-y-hidden py-1;
+  }
+
+  .katex {
+    font-size: 1.04em;
+  }
+}
+
+/* 3D Flashcard Flip Utilities */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}

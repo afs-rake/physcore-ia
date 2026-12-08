@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysCore IA — Widget 3: Formula Vault, Flashcards & Physics Solver</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; margin: 0.35rem 0; }
+    .katex { font-size: 1.01em; }
+    .perspective-1000 { perspective: 1200px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+  <div id="app" class="w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Bar with 3 Main Tabs -->
+    <header class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shrink-0 font-mono font-bold text-sm">
+          ∑
+        </div>
+        <div>
+          <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+            FI-1101 ITB · Reference &amp; Drill Suite
+          </div>
+          <h1 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+            Formula Vault, Flashcard Drill &amp; Physics Solver
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <nav aria-label="Tab Widget 3" class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <button id="tab-vault" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">🧮 Formula Vault</button>
+          <button id="tab-cards" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">⚡ Flashcards (22)</button>
+          <button id="tab-solver" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">🔬 Solver (4)</button>
+        </nav>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300">☀/☾</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Tab Stage -->
+    <main id="tab-stage" class="space-y-4"></main>
+  </div>
+
+  <script>
+    const SafeStore = (() => {
+      const mem = Object.create(null);
+      return {
+        get(k, fb) {
+          try { const v = window.localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; }
+          catch (e) { return k in mem ? mem[k] : fb; }
+        },
+        set(k, v) {
+          mem[k] = v;
+          try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+        }
+      };
+    })();
+
+    const FORMULAS = [
+      // Momentum (Week 5)
+      { id:'m1', cat:'Momentum', title:'Pusat Massa Diskrit (3D)', tex:String.raw`\vec{r}_{\text{com}} = \frac{1}{M}\sum_{i=1}^{N} m_i\vec{r}_i = x_{\text{com}}\hat{x}+y_{\text{com}}\hat{y}+z_{\text{com}}\hat{z}`, vars:'M: massa total [kg]; r_i: vektor posisi partikel [m]', cond:'Sistem N partikel (unit vektor slide: x̂, ŷ, ẑ).', tags:'com pusat massa diskrit' },
+      { id:'m2', cat:'Momentum', title:'Pusat Massa Kontinu & Homogen', tex:String.raw`x_{\text{com}} = \frac{1}{M}\int_V x\,dm \;\xrightarrow{\rho=\text{konstan}}\; \frac{1}{V}\int x\,dV`, vars:'ρ = dm/dV: rapat massa [kg/m³]; V: volume [m³]', cond:'Bentuk 1/V ∫x dV hanya berlaku jika ρ homogen.', tags:'pusat massa kontinu integral densitas' },
+      { id:'m3', cat:'Momentum', title:'Momentum Sistem & Hukum II Newton', tex:String.raw`\vec{p}_{\text{sys}} = M\vec{v}_{\text{com}}, \qquad \sum\vec{F} = \frac{d\vec{p}_{\text{sys}}}{dt} = M\vec{a}_{\text{com}}`, vars:'p_sys: momentum sistem [kg·m/s]; F: gaya eksternal neto [N]', cond:'M a_com hanya berlaku jika massa total M konstan.', tags:'momentum linear newton gaya luar' },
+      { id:'m4', cat:'Momentum', title:'Teorema Impuls–Momentum', tex:String.raw`\vec{J} = \int_{t_i}^{t_f}\vec{F}(t)\,dt = \Delta\vec{p}, \qquad J = F_{\text{avg}}\Delta t`, vars:'J: impuls [N·s]; F_avg: gaya rata-rata [N]; Δt: durasi kontak [s]', cond:'Luas di bawah kurva F(t) terhadap waktu.', tags:'impuls tumbukan gaya rata-rata' },
+      { id:'m5', cat:'Momentum', title:'Tumbukan 1D Tidak Lenting Sempurna', tex:String.raw`v_{x,f} = \frac{m_1 v_{1x,i} + m_2 v_{2x,i}}{m_1 + m_2}`, vars:'v_x,f: kecepatan bersama setelah menyatu [m/s]', cond:'Sistem terisolasi; energi kinetik TIDAK kekal.', tags:'tumbukan tidak lenting inelastik' },
+      { id:'m6', cat:'Momentum', title:'Tumbukan 1D Lenting Sempurna (Umum)', tex:String.raw`v_{1x,f} = \frac{m_1-m_2}{m_1+m_2}v_{1x,i} + \frac{2m_2}{m_1+m_2}v_{2x,i}, \quad v_{2x,f} = \frac{2m_1}{m_1+m_2}v_{1x,i} + \frac{m_2-m_1}{m_1+m_2}v_{2x,i}`, vars:'v1x, v2x: kecepatan bertanda sepanjang sumbu-x [m/s]', cond:'Momentum & KE kekal; berlaku (v1x,i − v2x,i) = (v2x,f − v1x,f).', tags:'tumbukan lenting elastik target bergerak' },
+      { id:'m7', cat:'Momentum', title:'Tumbukan 2D Lenting (Target Diam)', tex:String.raw`m_1 v_{1,i} = m_1 v_{1,f}\cos\theta_1 + m_2 v_{2,f}\cos\theta_2, \quad 0 = -m_1 v_{1,f}\sin\theta_1 + m_2 v_{2,f}\sin\theta_2`, vars:'θ₁: sudut hambur m₁ (bawah +x); θ₂: sudut hambur m₂ (atas +x)', cond:'Bersama kekekalan KE: 3 persamaan, 7 variabel ⇒ butuh ≥ 4 data diketahui.', tags:'tumbukan 2d biliar sudut hambur' },
+      { id:'m8', cat:'Momentum', title:'Persamaan Roket Tsiolkovsky (Massa Variabel)', tex:String.raw`m\frac{dv}{dt} = -v_e\frac{dm}{dt} \implies \Delta v = -v_e\ln\!\left(\frac{m}{m_0}\right), \quad m(t) = m_0 e^{-\Delta v/v_e}`, vars:'v_e: laju gas buang [m/s]; m_0: massa awal [kg]; m_p = m_0 − m(t)', cond:'Bebas gaya luar (kimia v_e ~ 2500–4500 m/s; ion ~ 10⁵ m/s).', tags:'roket massa variabel tsiolkovsky propelan' },
+
+      // Rotasi (Weeks 6 & 7)
+      { id:'r1', cat:'Rotasi', title:'Kinematika Rotasi (α Konstan)', tex:String.raw`\theta = \frac{s}{r}, \quad \omega(t) = \omega_0 + \alpha t, \quad \theta(t) = \theta_0 + \omega_0 t + \frac{1}{2}\alpha t^2`, vars:'θ [rad], ω [rad/s], α [rad/s²], s: busur [m]', cond:'θ wajib radian; dua rumus kanan khusus α konstan.', tags:'kinematika sudut omega alpha radian' },
+      { id:'r2', cat:'Rotasi', title:'Jembatan Linear–Melingkar (Skalar & Vektor)', tex:String.raw`v_t = r\omega, \; a_t = r\alpha, \; a_{\text{cp}} = r\omega^2, \quad \vec{v}_t = \vec{\omega}\times\vec{r}, \; \vec{a}_t = \vec{\alpha}\times\vec{r}`, vars:'a_t: percepatan tangensial; a_cp: sentripetal [m/s²]', cond:'Total percepatan a = a_t + a_cp; arah vektor pakai Kaidah Tangan Kanan.', tags:'tangensial sentripetal cross product' },
+      { id:'r3', cat:'Rotasi', title:'Energi Kinetik Rotasi & Momen Inersia', tex:String.raw`K = \frac{1}{2}I\omega^2, \qquad I = \sum_i m_i r_i^2 = \int r^2\,dm`, vars:'I: momen inersia [kg·m²]; K: energi kinetik rotasi [J]', cond:'r_i adalah jarak tegak lurus dari sumbu putar.', tags:'inersia energi kinetik rotasi' },
+      { id:'r4', cat:'Rotasi', title:'Tabel Momen Inersia Benda Homogen Standar', tex:String.raw`I_{\text{cincin}}=MR^2, \; I_{\text{sil}}=\tfrac{1}{2}MR^2, \; I_{\text{bola}}=\tfrac{2}{5}MR^2, \; I_{\text{kulit}}=\tfrac{2}{3}MR^2, \; I_{\text{btg,cm}}=\tfrac{1}{12}ML^2`, vars:'M: massa [kg]; R: jari-jari [m]; L: panjang [m]', cond:'Sumbu melalui pusat massa; silinder berongga tebal: ½M(R_in²+R_out²).', tags:'tabel momen inersia silinder bola batang cincin' },
+      { id:'r5', cat:'Rotasi', title:'Teorema Sumbu Sejajar (Parallel-Axis)', tex:String.raw`I = I_{\text{com}} + l^2 M`, vars:'I_com: inersia terhadap pusat massa; l: jarak poros sejajar [m]', cond:'Wajib mulai dari sumbu COM (l = jarak tegak lurus antar poros).', tags:'sumbu sejajar steiner inersia parallel axis' },
+      { id:'r6', cat:'Rotasi', title:'Torsi & Hukum II Newton Rotasi', tex:String.raw`\vec{\tau} = \vec{r}\times\vec{F}, \quad \tau = (r\sin\phi)F, \qquad \sum\vec{\tau} = \frac{d\vec{L}}{dt} = I\vec{\alpha}`, vars:'τ: torsi [N·m]; r_⊥ = r sin φ: lengan gaya [m]', cond:'Jika COM dipercepat, acuan wajib di COM (Slide 23).', tags:'torsi momen gaya torque dinamika rotasi' },
+      { id:'r7', cat:'Rotasi', title:'Momentum Sudut & Kekekalannya', tex:String.raw`\vec{\ell} = \vec{r}\times\vec{p}, \quad L_z = I\omega, \qquad I_i\vec{\omega}_i = I_f\vec{\omega}_f`, vars:'L_z: momentum sudut aksial [kg·m²/s]', cond:'Kekal apabila resultan torsi eksternal neto = 0.', tags:'momentum sudut angular kekekalan' },
+      { id:'r8', cat:'Rotasi', title:'Usaha & Daya Rotasi', tex:String.raw`W = \int_{\theta_i}^{\theta_f}\tau\,d\theta = \frac{1}{2}I\omega_f^2 - \frac{1}{2}I\omega_i^2, \qquad P = \tau\omega`, vars:'W: usaha rotasi [J]; P: daya [W]', cond:'Berlaku untuk rotasi benda tegar terhadap sumbu tetap.', tags:'usaha daya energi rotasi' },
+      { id:'r9', cat:'Rotasi', title:'Kesetimbangan Statik Planar', tex:String.raw`\sum F_x = 0, \qquad \sum F_y = 0, \qquad \sum\tau_z = 0`, vars:'τ_z: torsi CCW (+), CW (−) terhadap poros acuan O', cond:'Benda diam (v = 0, ω = 0); pilih poros di titik gaya tak diketahui terbanyak.', tags:'kesetimbangan statik batang equilibrium' },
+      { id:'r10', cat:'Rotasi', title:'Menggelinding Murni (Tanpa Slip)', tex:String.raw`v_{\text{com}} = r\omega, \quad a_{\text{com}} = r\alpha, \quad K = \frac{1}{2}I_P\omega^2 = \frac{1}{2}I_{\text{com}}\omega^2 + \frac{1}{2}mv_{\text{com}}^2`, vars:'I_P = I_com + mr²; v_top = 2v_com; v_P = 0', cond:'Hanya berlaku tanpa slip (gesekan statis f_s); batal jika slip (f_k)!', tags:'menggelinding rolling tanpa slip energi' },
+      { id:'r11', cat:'Rotasi', title:'Percepatan & Gesek Minimum Bidang Miring', tex:String.raw`a_{\text{com},x} = \frac{g\sin\theta}{1 + I_O/(mr^2)}, \qquad \mu_{s,\min} = \frac{I_O/(mr^2)}{1 + I_O/(mr^2)}\tan\theta`, vars:'θ: sudut kemiringan; μ_s,min: koefisien gesek statis minimum', cond:'Silinder pejal (c=½): a = ⅔g sin θ, μ_s,min = ⅓ tan θ.', tags:'bidang miring gesek statis silinder rolling' },
+
+      // Elastisitas (Week 8)
+      { id:'e1', cat:'Elastisitas', title:'Hukum Hooke — Tegangan Tarik & Modulus Young', tex:String.raw`\frac{F}{A} = E\frac{\Delta L}{L} \iff \Delta L = \frac{F L}{A E} \quad (\text{UAS: } Y)`, vars:'F/A: tegangan [Pa]; ΔL/L: regangan; E/Y: Modulus Young [Pa]', cond:'Berlaku di daerah linear elastis (a–b) sebelum batas luluh c.', tags:'modulus young hooke tegangan regangan kawat' },
+      { id:'e2', cat:'Elastisitas', title:'Tegangan Geser & Modulus Geser (Shear)', tex:String.raw`\frac{F}{A} = G\frac{\Delta x}{L}`, vars:'F: gaya tangensial [N]; Δx: pergeseran lateral [m]; G: Modulus Geser [Pa]', cond:'Deformasi geser kecil; slide memakai L untuk tinggi benda.', tags:'modulus geser shear stress elastisitas' },
+      { id:'e3', cat:'Elastisitas', title:'Tegangan Hidrolik & Modulus Bulk', tex:String.raw`p = B\frac{\Delta V}{V} \qquad \left(B = -\frac{\Delta p}{\Delta V/V}\right)`, vars:'p: tekanan hidrolik [Pa]; ΔV/V: regangan volume; B: Modulus Bulk [Pa]', cond:'Tekanan merata dari segala arah.', tags:'modulus bulk hidrolik volume kompresibilitas' },
+
+      // Osilasi (Week 9)
+      { id:'o1', cat:'Osilasi', title:'PDB & Kinematika GHS', tex:String.raw`\frac{d^2x}{dt^2} + \frac{k}{m}x = 0 \implies x(t) = x_0\cos(\omega t+\phi), \quad v = -x_0\omega\sin(\omega t+\phi)`, vars:'x_0 (x_m): amplitudo [m]; ω: frekuensi sudut [rad/s]; φ: sudut fasa [rad]', cond:'a(t) = −ω²x(t); v_max = ωx_0; a_max = ω²x_0.', tags:'osilasi ghs shm harmonik fasa pegas' },
+      { id:'o2', cat:'Osilasi', title:'Periode & Energi Total Sistem Pegas', tex:String.raw`T = \frac{2\pi}{\omega} = 2\pi\sqrt{\frac{m}{k}}, \qquad E = \frac{1}{2}mv^2 + \frac{1}{2}kx^2 = \frac{1}{2}kx_0^2`, vars:'k: konstanta pegas [N/m]; E: energi mekanik total [J]', cond:'Untuk U = nK berlaku v = v_max/√(n+1) dan |x| = x_0√(n/(n+1)).', tags:'periode energi pegas partisi ghs' },
+      { id:'o3', cat:'Osilasi', title:'Bandul Torsi (Angular SHM)', tex:String.raw`\tau = -\kappa\theta \implies \omega = \sqrt{\frac{\kappa}{I}}, \qquad T = 2\pi\sqrt{\frac{I}{\kappa}}`, vars:'κ: konstanta torsi kawat [N·m/rad]; I: momen inersia cakram [kg·m²]', cond:'Tidak memerlukan aproksimasi sudut kecil.', tags:'bandul torsi angular shm kappa' },
+      { id:'o4', cat:'Osilasi', title:'Bandul Fisis & Bandul Sederhana', tex:String.raw`T_{\text{fisis}} = 2\pi\sqrt{\frac{I}{lmg}}, \quad T_{\text{sederhana}} = 2\pi\sqrt{\frac{l}{g}}, \quad T_{\text{batang}} = 2\pi\sqrt{\frac{2l_r}{3g}}`, vars:'l: jarak poros ke COM [m]; I = I_com + l²m; l_r: panjang batang', cond:'Hanya berlaku pada aproksimasi sudut kecil (sin θ ≈ θ rad).', tags:'bandul fisis sederhana batang pendulum' },
+      { id:'o5', cat:'Osilasi', title:'GHS Teredam (Damped SHM)', tex:String.raw`\frac{d^2x}{dt^2} + \frac{b}{m}\frac{dx}{dt} + \frac{k}{m}x = 0, \quad \omega_D = \sqrt{\frac{k}{m} - \frac{b^2}{4m^2}}`, vars:'b: koefisien redaman [kg/s]; ω_D: frekuensi teredam [rad/s]', cond:'Ambang kritis: b_c = 2√(mk). Underdamped (b < b_c): x_0 e^(−bt/2m) cos(ω_D t + φ).', tags:'redaman damped underdamped critical overdamped' },
+      { id:'o6', cat:'Osilasi', title:'Osilasi Paksaan & Daya Rata-Rata Resonansi', tex:String.raw`P_{e,\text{avg}} = \frac{1}{2}A_2\omega_e F_{e,\max} = \frac{\omega_e^2 b F_{e,\max}^2/(2m^2)}{(k/m-\omega_e^2)^2 + (b\omega_e/m)^2}`, vars:'ω_e: frekuensi paksaan [rad/s]; F_e,max: amplitudo gaya luar [N]', cond:'Daya serap rata-rata mencapai maksimum (resonansi) saat ω_e = √(k/m).', tags:'paksaan driven forced resonansi daya' },
+
+      // Gelombang (Week 10)
+      { id:'g1', cat:'Gelombang', title:'Persamaan Gelombang Tali & Fase', tex:String.raw`\frac{\partial^2 y}{\partial x^2} - \frac{\mu}{F_T}\frac{\partial^2 y}{\partial t^2} = 0 \implies y(x,t) = y_m\cos(kx \pm \omega t + \phi)`, vars:'k = 2π/λ [rad/m]; ω = 2πf [rad/s]; y_m: amplitudo [m]', cond:'Tanda (−) ke +x; tanda (+) ke −x (amplitudo kecil / linear).', tags:'gelombang berjalan pde tali' },
+      { id:'g2', cat:'Gelombang', title:'Laju Gelombang Tali & Daya Rata-Rata', tex:String.raw`v = \frac{\omega}{k} = \lambda f = \sqrt{\frac{F_T}{\mu}}, \qquad P_{\text{avg}} = \frac{1}{2}\mu v(\omega y_m)^2`, vars:'F_T: tegangan tali [N]; μ: rapat massa linear [kg/m]; P_avg: daya [W]', cond:'K dan U gelombang tali berjalan sama besar dan maksimum di y = 0.', tags:'laju tali tegangan daya rata-rata' },
+      { id:'g3', cat:'Gelombang', title:'Interferensi & Metode Fasor', tex:String.raw`y_m^2 = (y_{m,1}+y_{m,2}\cos\phi)^2 + (y_{m,2}\sin\phi)^2, \quad \tan\beta = \frac{y_{m,2}\sin\phi}{y_{m,1}+y_{m,2}\cos\phi}`, vars:'φ = 2π(ΔL/λ): beda fasa [rad]; β: sudut fasa resultan', cond:'Jika amplitudo sama: y_res = 2y_m cos(φ/2). Konstruktif ΔL = nλ; destruktif (n+½)λ.', tags:'interferensi fasor superposisi beda lintasan' },
+      { id:'g4', cat:'Gelombang', title:'Gelombang Berdiri & Resonansi Tali', tex:String.raw`y_{\text{sb}} = 2y_m\cos(kx)\cos(\omega t) \;\text{atau}\; 2y_m\sin(kx)\cos(\omega t), \quad f = n\frac{v}{2L}`, vars:'L: panjang tali terikat [m]; n = 1,2,3,...', cond:'Jarak antar 2 simpul atau 2 perut berdekatan = λ/2.', tags:'gelombang berdiri standing wave node antinode resonansi' },
+      { id:'g5', cat:'Gelombang', title:'Gelombang Bunyi: Laju, Tekanan & Intensitas', tex:String.raw`v = \sqrt{\frac{B}{\rho}}, \quad \Delta p_m = v\rho s_m\omega, \quad I = \frac{P_S}{4\pi r^2} = \frac{1}{2}\rho v\omega^2 s_m^2, \quad \beta = (10\text{ dB})\log_{10}\!\left(\frac{I}{I_0}\right)`, vars:'s_m: simpangan longitudinal [m]; Δp_m: amplitudo tekanan [Pa]; β [dB]', cond:'Δp beda fasa 90° terhadap s(x,t); gelombang bola I ∝ 1/r².', tags:'bunyi sound tekanan intensitas desibel' },
+      { id:'g6', cat:'Gelombang', title:'Efek Doppler (P = Pengamat, S = Sumber)', tex:String.raw`f_P = f_s\frac{v \pm v_P}{v \pm v_S}`, vars:'f_P, f_s: frekuensi dengar & sumber [Hz]; v_P, v_S: laju [m/s]', cond:'Mendekat menaikkan f_P (+v_P, −v_S); menjauh menurunkan f_P (−v_P, +v_S).', tags:'doppler frekuensi pengamat sumber' },
+
+      // Fluida (Week 11)
+      { id:'f1', cat:'Fluida', title:'Tekanan Hidrostatik Absolut, Gauge & Integral', tex:String.raw`P(y) = P_0 + \int_{y_0}^{y}\rho g\,dy \;\xrightarrow{\rho=\text{konstan}}\; P(y) = P_0 + \rho g y, \quad P_{\text{gauge}} = \rho g y`, vars:'P_0: tekanan atmosfer (≈10⁵ Pa); y: kedalaman KE BAWAH [m]', cond:'Sama pada kedalaman sama hanya dalam satu fluida kontinu.', tags:'hidrostatik tekanan absolut gauge fluida' },
+      { id:'f2', cat:'Fluida', title:'Pipa-U Dua Fluida Tak Tercampur', tex:String.raw`\rho_M y_M = \rho_A y_A \implies y_A = \frac{\rho_M}{\rho_A}y_M`, vars:'M: minyak (ρ_M), A: air (ρ_A); y_M, y_A: tinggi kolom di atas batas', cond:'Kedua kaki terbuka ke P0; acuan di garis batas antar-fluida.', tags:'pipa u u-tube minyak air manometer' },
+      { id:'f3', cat:'Fluida', title:'Hukum Pascal (Dongkrak Hidrolik)', tex:String.raw`\Delta P_1 = \Delta P_2 \implies \frac{F_2}{F_1} = \frac{A_2}{A_1}`, vars:'F₁, F₂: gaya piston [N]; A₁, A₂: luas penampang [m²]', cond:'Fluida tertutup inkompresibel pada ketinggian sama.', tags:'pascal hidrolik dongkrak' },
+      { id:'f4', cat:'Fluida', title:'Prinsip Archimedes, Berat Semu & Mengapung', tex:String.raw`F_A = \rho_f g V_{s,\text{sub}}, \qquad T = W - F_A, \qquad \gamma = \frac{V_{s,\text{sub}}}{V_s} = \frac{\rho_s}{\rho_f}`, vars:'V_s,sub: volume TERCELUP [m³]; γ: fraksi tercelup; T: berat semu [N]', cond:'Gaya tekan alas wadah terbuka: F_alas = (P0 + ρgh)A.', tags:'archimedes gaya apung berat semu mengapung' },
+      { id:'f5', cat:'Fluida', title:'Kontinuitas & Persamaan Bernoulli', tex:String.raw`A_1 v_1 = A_2 v_2, \qquad P_1 + \frac{1}{2}\rho v_1^2 + \rho g y_1 = P_2 + \frac{1}{2}\rho v_2^2 + \rho g y_2`, vars:'v: laju aliran [m/s]; y: elevasi KE ATAS [m]', cond:'Fluida ideal: tunak, inkompresibel, non-viskos, irrotasional.', tags:'kontinuitas bernoulli debit aliran pipa' },
+      { id:'f6', cat:'Fluida', title:'Gaya, Torsi & Lengan Efektif Bendungan (Dam)', tex:String.raw`F_h = \frac{1}{2}\rho g W D^2, \qquad \tau_h = \frac{1}{6}\rho g W D^3, \qquad r_{\text{eff}} = \frac{\tau_h}{F_h} = \frac{1}{3}D`, vars:'W: lebar bendungan [m]; D: kedalaman air [m]', cond:'Pakai tekanan gauge; r_eff = ⅓D diukur KE ATAS dari dasar O.', tags:'bendungan dam torsi gaya horizontal' },
+
+      // Trigonometri Resmi Referensi Ujian (Hal. 8)
+      { id:'t1', cat:'Trigonometri', title:'Penjumlahan & Selisih Sinus (Referensi Ujian)', tex:String.raw`\sin a + \sin b = 2\sin\!\left(\frac{a+b}{2}\right)\cos\!\left(\frac{a-b}{2}\right), \quad \sin a - \sin b = 2\cos\!\left(\frac{a+b}{2}\right)\sin\!\left(\frac{a-b}{2}\right)`, vars:'Kunci utama menyelesaikan superposisi gelombang berdiri (Soal 5)', cond:'Lampiran resmi halaman 8 Ujian 2 FI-1101 ITB.', tags:'trigonometri sinus superposisi identitas' },
+      { id:'t2', cat:'Trigonometri', title:'Penjumlahan/Selisih Cosinus & Tangen (Referensi Ujian)', tex:String.raw`\cos a + \cos b = 2\cos\!\left(\frac{a+b}{2}\right)\cos\!\left(\frac{a-b}{2}\right), \; \cos a - \cos b = -2\sin\!\left(\frac{a+b}{2}\right)\sin\!\left(\frac{a-b}{2}\right), \; \tan(a\pm b)=\frac{\tan a\pm\tan b}{1\mp\tan a\tan b}`, vars:'Identitas standar penyederhanaan gelombang & sudut kesetimbangan', cond:'Lampiran resmi halaman 8 Ujian 2 FI-1101 ITB.', tags:'trigonometri cosinus tangen identitas' }
+    ];
+
+    const FLASHCARDS = [
+      { id:'c1', cat:'Momentum', tag:'Jebakan UAS', front:String.raw`Bola bermassa \(m\) menabrak dinding tegak lurus dengan kelajuan \(v\) lalu memantul kembali dengan kelajuan sama \(v\). Berapa besar impuls \(|J|\)?`, back:String.raw`**\(|J| = 2mv\)**, BUKAN nol! Karena arah kecepatan berbalik, \(\Delta p = m(-v) - m(+v) = -2mv\).` },
+      { id:'c2', cat:'Momentum', tag:'Konsep Slide W5', front:String.raw`Kapan rumus pusat massa kontinu \(x_{\text{com}} = \frac{1}{M}\int x\,dm\) boleh disederhanakan menjadi \(\frac{1}{V}\int x\,dV\)?`, back:String.raw`HANYA ketika rapat massa benda **homogen (konstan di seluruh volume, \(\rho = M/V\))** sehingga \(\rho\) bisa keluar dari integral dan saling mencoret.` },
+      { id:'c3', cat:'Momentum', tag:'Hitung Cepat', front:String.raw`Tumbukan 1D lenting sempurna dengan target diam (\(v_{2x,i}=0\)): apa hasil pada 3 limit ekstrem \(m_1=m_2\), \(m_1\ll m_2\), dan \(m_1\gg m_2\)?`, back:String.raw`1) \(m_1=m_2\): tukar laju (\(0, v_{1x,i}\)); 2) \(m_1\ll m_2\): proyektil memantul (\(-v_{1x,i}, 0\)); 3) \(m_1\gg m_2\): target ringan melesat **\(2v_{1x,i}\)**!` },
+      { id:'c4', cat:'Momentum', tag:'Konsep Slide W5', front:String.raw`Pada tumbukan lenting 2D target diam (Slide 65), ada berapa persamaan dan variabel, serta minimal berapa variabel yang harus diketahui?`, back:String.raw`Ada **3 persamaan** (\(p_x, p_y, K\)) dan **7 variabel** (\(m_1, m_2, v_{1,i}, v_{1,f}, v_{2,f}, \theta_1, \theta_2\)) \(\implies\) minimal **4 variabel** harus diketahui.` },
+      { id:'c5', cat:'Momentum', tag:'Roket W5', front:String.raw`Tuliskan persamaan massa roket tersisa \(m(t)\) dan kisaran laju gas buang \(v_e\) roket kimia vs mesin ion pada Slide 68 Week 5!`, back:String.raw`\(m(t) = m_0 e^{-\Delta v/v_e}\) (dari \(\Delta v = -v_e\ln(m/m_0)\)). Roket kimia: \(v_e \sim 2500\text{–}4500\text{ m/s}\); mesin ion: \(v_e \sim 10^5\text{ m/s}\).` },
+      { id:'c6', cat:'Rotasi', tag:'Jebakan Slide W6', front:String.raw`Apakah pergeseran sudut berhingga (\(\Delta\theta\)) dalam ruang 3D merupakan besaran vektor? Jelaskan bukti pelat biru Slide 17–19!`, back:String.raw`**BUKAN!** Urutan rotasi 3D berhingga tidak komutatif (\(R_1 + R_2 \neq R_2 + R_1\)). Hanya pergeseran sudut **infinitesimal** (\(d\vec{\theta}\)) yang merupakan vektor.` },
+      { id:'c7', cat:'Rotasi', tag:'Erratum Slide 37', front:String.raw`Apa erratum penting pada Tabel Momen Inersia Slide 37 Week 6 (silinder pejal diputar terhadap sumbu melintang tengah)?`, back:String.raw`Slide mencetak \(\frac{1}{2}MR^2 + \frac{1}{12}ML^2\) (rumus kulit silinder tipis). Rumus eksak untuk **silinder pejal** adalah **\(\frac{1}{4}MR^2 + \frac{1}{12}ML^2\)**!` },
+      { id:'c8', cat:'Rotasi', tag:'Jebakan UAS', front:String.raw`Bolehkah memakai Teorema Sumbu Sejajar \(I_2 = I_1 + l_{12}^2 M\) langsung antara dua sumbu yang keduanya BUKAN pusat massa?`, back:String.raw`**TIDAK BOLEH!** Suku silang \(-2l_x\int x\,dm - 2l_y\int y\,dm\) hanya lenyap jika sumbu awal melewati **pusat massa** (\(I = I_{\text{com}} + l^2 M\)).` },
+      { id:'c9', cat:'Rotasi', tag:'Peringatan Slide 23', front:String.raw`Apa syarat titik acuan (reference point) untuk \(\sum\vec{\tau} = d\vec{L}/dt\) ketika pusat massa sistem mengalami percepatan?`, back:String.raw`Sesuai kotak peringatan petir Slide 23 Week 7: jika pusat massa **dipercepat**, titik acuan torsi & momentum sudut **WAJIB di pusat massa (COM)**!` },
+      { id:'c10', cat:'Rotasi', tag:'Hitung Cepat', front:String.raw`Pada roda yang menggelinding murni (tanpa slip) dengan kecepatan pusat \(v_{\text{com}}\), berapa kelajuan titik terbawah \(P\) dan titik teratas roda?`, back:String.raw`Titik kontak terbawah \(P\): **\(v_P = 0\)** (diam sesaat). Titik teratas roda: **\(v_{\text{top}} = 2v_{\text{com}} = 2r\omega\)**!` },
+      { id:'c11', cat:'Rotasi', tag:'Hitung Cepat UAS', front:String.raw`Berapa koefisien gesek statis minimum \(\mu_{s,\min}\) agar silinder pejal (\(c=1/2\)) vs bola pejal (\(c=2/5\)) menggelinding tanpa slip di bidang miring sudut \(\theta\)?`, back:String.raw`Dari \(\mu_{s,\min} = \frac{c}{1+c}\tan\theta\): **Silinder pejal** \(= \frac{1}{3}\tan\theta\); **Bola pejal** \(= \frac{2}{7}\tan\theta\); **Cincin** (\(c=1\)) \(= \frac{1}{2}\tan\theta\).` },
+      { id:'c12', cat:'Rotasi', tag:'Jebakan UAS', front:String.raw`Mengapa Kekekalan Energi Mekanik tetap berlaku pada silinder menggelinding murni di bidang miring kasar?`, back:String.raw`Karena titik kontak \(P\) diam sesaat (\(v_P = 0\)), sehingga gaya gesek statis \(f_s\) tidak melakukan usaha disipatif. Jika benda **slip**, gesekan berubah menjadi \(f_k\) dan energi tidak kekal.` },
+      { id:'c13', cat:'Elastisitas', tag:'Kurva W8', front:String.raw`Pada kurva Stress–Strain Slide 5–6 Week 8, apa makna fisis titik \(a\text{–}b\), titik \(c\), dan titik \(d\)?`, back:String.raw`**\(a\text{–}b\)**: daerah linear elastis (Hukum Hooke berlaku, kembali ke bentuk awal); **\(c\)**: *Yield strength* (awal deformasi permanen); **\(d\)**: *Ultimate strength / fracture* (patah).` },
+      { id:'c14', cat:'Elastisitas', tag:'Hitung Cepat', front:String.raw`Jika jari-jari kawat silinder digandakan (\(2r\)) dengan gaya, panjang, dan Modulus Young tetap, bagaimana perubahan pertambahan panjang \(\Delta L\)?`, back:String.raw`Karena \(\Delta L = \frac{FL_0}{\pi r^2 E} \propto \frac{1}{r^2}\), menggandakan \(r\) memperbesar luas \(4\times\) sehingga **\(\Delta L\) mengecil menjadi \(\frac{1}{4}\times\)**!` },
+      { id:'c15', cat:'Osilasi', tag:'Jebakan UAS', front:String.raw`Pada \(x(t)=x_m\cos(\omega t+\varphi_0)\), saat \(t=0\) benda di \(x=0\) bergerak dengan laju maksimum ke arah \(x\)-NEGATIF. Berapa \(\varphi_0\)?`, back:String.raw`\(v(0) = -\omega x_m\sin\varphi_0 = -v_{\max} \implies \sin\varphi_0 = +1 \implies\) **\(\varphi_0 = +\frac{\pi}{2}\text{ rad}\)** (menggeser grafik kosinus ke kiri).` },
+      { id:'c16', cat:'Osilasi', tag:'Contoh Slide W9', front:String.raw`Berapa periode bandul fisis berupa batang homogen panjang \(l_r\) yang digantung pada salah satu ujungnya (Slide 29 Week 9)?`, back:String.raw`Dengan \(I = \frac{1}{3}ml_r^2\) dan jarak poros–COM \(l = l_r/2\): **\(T = 2\pi\sqrt{\frac{2l_r}{3g}}\)** (sama seperti bandul sederhana sepanjang \(\frac{2}{3}l_r\)).` },
+      { id:'c17', cat:'Osilasi', tag:'Erratum Slide W9', front:String.raw`Sebutkan batas 3 rezim redaman GHS dan erratum tanda pada rumus *overdamping* Slide 49–51 Week 9!`, back:String.raw`Ambang: \(b_c = 2\sqrt{mk}\) (*underdamped* \(<\), *critical* \(=\), *overdamped* \(>\)). Pada Slide 49–51, akar *overdamping* harus **minus** \(\sqrt{\frac{b^2}{4m^2} - \frac{k}{m}}\) (bukan tanda "+").` },
+      { id:'c18', cat:'Gelombang', tag:'Jebakan Slide W10', front:String.raw`Pada gelombang sinusoidal berjalan di atas tali, di posisi \(y\) manakah energi potensial elastis elemen \(dm\) bernilai MAKSIMUM?`, back:String.raw`Di **\(y = 0\)** (titik setimbang, kemiringan paling curam = regangan tali paling besar) — bersama dengan energi kinetik yang juga maksimum di \(y = 0\)! Di puncak \(y = \pm y_m\), keduanya NOL.` },
+      { id:'c19', cat:'Gelombang', tag:'Jebakan UAS 5', front:String.raw`Mengapa posisi antinode di Slide 36 Week 10 adalah \(x = n\frac{\lambda}{2}\), sedangkan di Soal 5 Ujian 2 adalah \(x = (2n+1)\frac{\lambda}{4}\)?`, back:String.raw`Karena Slide 35 menjumlahkan **kosinus** \(\to 2y_m\cos(kx)\cos(\omega t)\) (\(x=0\) adalah antinode), sedangkan Soal 5 menjumlahkan **sinus** \(\to 6\sin(0{,}5\pi x)\cos(50\pi t)\) (\(x=0\) adalah node)!` },
+      { id:'c20', cat:'Gelombang', tag:'Bunyi & Doppler', front:String.raw`Berapa beda fasa antara simpangan longitudinal bunyi \(s(x,t)\) dan variasi tekanan \(\Delta p(x,t)\), serta rumus amplitudo tekanannya?`, back:String.raw`Beda fasa **\(90^\circ\) (\(\pi/2\))** (puncak tekanan terjadi saat simpangan nol). Amplitudo tekanan: **\(\Delta p_m = v\rho s_m\omega\)**.` },
+      { id:'c21', cat:'Fluida', tag:'Jebakan UAS 3', front:String.raw`Mengapa gaya tekan air pada alas silinder (Soal 3b Ujian 2) bernilai \(100{,}5\text{ N}\) padahal gaya apungnya hanya \(0{,}5\text{ N}\)?`, back:String.raw`Karena gaya tekan alas menghitung **tekanan absolut** termasuk tekanan atmosfer \(P_0 = 10^5\text{ Pa}\): \(F = (P_0 + \rho_{\text{air}}gh)A = 100\text{ N} + 0{,}5\text{ N} = 100{,}5\text{ N}\)!` },
+      { id:'c22', cat:'Fluida', tag:'Bendungan W11', front:String.raw`Pada analisis bendungan (*dam*) kedalaman air \(D\) (Slide 33–36 Week 11), berapa \(F_h\), \(\tau_h\), dan di mana letak titik kerja efektif \(r_{\text{eff}}\)?`, back:String.raw`\(F_h = \frac{1}{2}\rho g WD^2\), \(\tau_h = \frac{1}{6}\rho g WD^3\), dan **\(r_{\text{eff}} = \frac{1}{3}D\) diukur KE ATAS dari dasar pivot \(O\)** (= \(\frac{2}{3}D\) di bawah permukaan air).` }
+    ];
+
+    const VAULT_CATS = ['All', 'Momentum', 'Rotasi', 'Elastisitas', 'Osilasi', 'Gelombang', 'Fluida', 'Trigonometri'];
+
+    let state = {
+      tab: SafeStore.get('physcore_w3_tab', 'vault'),
+      vaultCat: 'All',
+      vaultQuery: '',
+      cardCat: 'All',
+      cardStatus: SafeStore.get('physcore_w3_cardstatus', {}),
+      cardQueue: FLASHCARDS.map(c => c.id),
+      cardPos: 0,
+      cardFlipped: false,
+      solverTab: 'rolling',
+      theme: SafeStore.get('physcore_theme_shared', 'dark'),
+      // Solver inputs
+      sRoll: { shape: '0.5', theta: '36.87', H: '30', g: '10' },
+      sElas: { F: '700', L0: '1', rmm: '2', Ygpa: '70' },
+      sFluid: { rhof: '1000', rhos: '8000', Acm2: '10', Hcm: '10', fsub: '50', P0: '100000', g: '10' },
+      sWave: { FT: '180', mu: '0.005', ym: '0.02', wWave: '100', k: '50', m: '0.5', xm: '0.1', b: '2' }
+    };
+
+    let searchTimer = null;
+
+    function renderMathSafe(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false,
+          strict: false
+        });
+      }
+    }
+
+    function fmtBold(t) {
+      return t
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/\*([^*]+?)\*/g, '<em class="italic">$1</em>');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function renderTabButtons() {
+      ['vault', 'cards', 'solver'].forEach(t => {
+        const b = document.getElementById('tab-' + t);
+        const active = state.tab === t;
+        b.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+    }
+
+    // --- TAB 1: FORMULA VAULT ---
+    function renderVault(stage) {
+      stage.innerHTML = `
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 space-y-3">
+          <div class="relative">
+            <input id="vault-search" type="text" role="searchbox" aria-label="Cari rumus fisika" value="${state.vaultQuery}" placeholder='Cari rumus cepat... (contoh: "Archimedes", "Torsi", "Doppler", "Roket", "Bendungan", "Fasor")' class="w-full pl-9 pr-9 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">⌕</span>
+            ${state.vaultQuery ? '<button id="btn-clear-search" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-200">✕</button>' : ''}
+          </div>
+          <div id="vault-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            ${VAULT_CATS.map(c => `<button type="button" data-vcat="${c}" class="px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+              state.vaultCat === c ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }">${c}</button>`).join('')}
+          </div>
+        </section>
+        <div id="vault-count" class="text-xs font-mono text-slate-500 px-1"></div>
+        <div id="vault-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      `;
+
+      const inp = document.getElementById('vault-search');
+      inp.addEventListener('input', e => {
+        const val = e.target.value;
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(() => {
+          state.vaultQuery = val;
+          renderVaultCards();
+        }, 160);
+      });
+      const clr = document.getElementById('btn-clear-search');
+      if (clr) {
+        clr.addEventListener('click', () => { state.vaultQuery = ''; renderStage(); });
+      }
+      stage.querySelectorAll('button[data-vcat]').forEach(b => {
+        b.addEventListener('click', () => { state.vaultCat = b.dataset.vcat; renderStage(); });
+      });
+
+      renderVaultCards();
+    }
+
+    function renderVaultCards() {
+      const q = state.vaultQuery.trim().toLowerCase();
+      const filtered = FORMULAS.filter(f => {
+        if (state.vaultCat !== 'All' && f.cat !== state.vaultCat) return false;
+        if (!q) return true;
+        return `${f.title} ${f.cat} ${f.tex} ${f.vars} ${f.cond} ${f.tags}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('vault-count').textContent = `Menampilkan ${filtered.length} dari ${FORMULAS.length} persamaan terverifikasi`;
+      const grid = document.getElementById('vault-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="md:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500">Tidak ada rumus cocok untuk "${state.vaultQuery}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(f => `
+        <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 flex flex-col justify-between gap-2.5 hover:border-cyan-500/40 transition-colors">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${f.cat}</span>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white mt-1">${f.title}</h2>
+              </div>
+              <button type="button" data-copy="${f.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-cyan-500 hover:text-cyan-500 shrink-0">
+                Copy LaTeX
+              </button>
+            </div>
+            <div class="rounded-xl px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-indigo-950 dark:text-cyan-100 overflow-x-auto">
+              $$${f.tex}$$
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-300"><strong>Variabel:</strong> ${f.vars}</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 border-l-2 border-cyan-500 pl-2">${f.cond}</p>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('button[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = FORMULAS.find(x => x.id === btn.dataset.copy);
+          if (!item) return;
+          const finish = () => {
+            btn.textContent = '✓ Copied';
+            window.setTimeout(() => { btn.textContent = 'Copy LaTeX'; }, 1400);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item.tex).then(finish).catch(finish);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = item.tex; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta); finish();
+          }
+        });
+      });
+
+      renderMathSafe(grid);
+    }
+
+    // --- TAB 2: RAPID CONCEPT FLASHCARDS ---
+    function getFilteredDeck() {
+      return state.cardQueue
+        .map(id => FLASHCARDS.find(c => c.id === id))
+        .filter(c => c && (state.cardCat === 'All' || c.cat === state.cardCat));
+    }
+
+    function renderFlashcards(stage) {
+      const deck = getFilteredDeck();
+      const mastered = FLASHCARDS.filter(c => state.cardStatus[c.id] === 'mastered').length;
+      const safePos = Math.min(state.cardPos, Math.max(0, deck.length - 1));
+      const card = deck[safePos];
+
+      stage.innerHTML = `
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base font-bold text-slate-900 dark:text-white">Rapid Concept &amp; Trap Flashcards</h2>
+              <p class="text-xs text-slate-500">Dikuasai: <span class="font-mono font-bold text-emerald-500">${mastered}/${FLASHCARDS.length}</span> · Spaced-repetition: kartu "Belum Paham" otomatis diulang lebih dekat.</p>
+            </div>
+            <button id="btn-shuffle-cards" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">🔀 Acak &amp; Prioritaskan Belum Paham</button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            ${['All','Momentum','Rotasi','Elastisitas','Osilasi','Gelombang','Fluida'].map(cat => `
+              <button type="button" data-ccat="${cat}" class="px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 ${
+                state.cardCat === cat ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }">${cat}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        ${card ? `
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div class="flex justify-between text-xs font-mono text-slate-500 px-1">
+              <span>Kartu ${safePos + 1} / ${deck.length}</span>
+              <span>Klik kartu atau tekan Spasi untuk membalik</span>
+            </div>
+
+            <div class="perspective-1000">
+              <div id="fc-card" role="button" tabindex="0" class="relative min-h-[290px] w-full cursor-pointer transition-transform duration-500 transform-style-3d rounded-2xl ${state.cardFlipped ? 'rotate-y-180' : ''}">
+                <!-- Front -->
+                <div class="absolute inset-0 backface-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${card.cat}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300">${card.tag}</span>
+                    </div>
+                    ${state.cardStatus[card.id] === 'mastered' ? '<span class="text-xs font-bold text-emerald-500">✓ Sudah Paham</span>' : ''}
+                  </div>
+                  <div class="my-auto py-4 text-center text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${fmtBold(card.front)}</div>
+                  <div class="text-center text-xs font-semibold text-cyan-600 dark:text-cyan-400">↻ Klik untuk melihat jawaban</div>
+                </div>
+
+                <!-- Back -->
+                <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/50 shadow-lg p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">Jawaban &amp; Kunci Konsep</span>
+                    <span class="text-[11px] font-mono text-slate-500">${card.cat}</span>
+                  </div>
+                  <div class="my-auto py-4 text-center text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">${fmtBold(card.back)}</div>
+                  <div class="text-center text-xs text-slate-500">Klik lagi untuk kembali ke pertanyaan</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="btn-fc-prev" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">← Prev</button>
+              <div class="flex items-center gap-2">
+                <button id="btn-fc-review" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30">↺ Belum Paham (Ulangi)</button>
+                <button id="btn-fc-master" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">✓ Sudah Paham</button>
+              </div>
+              <button id="btn-fc-next" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">Next →</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      stage.querySelectorAll('button[data-ccat]').forEach(b => {
+        b.addEventListener('click', () => { state.cardCat = b.dataset.ccat; state.cardPos = 0; state.cardFlipped = false; renderStage(); });
+      });
+
+      document.getElementById('btn-shuffle-cards').addEventListener('click', () => {
+        const unmastered = FLASHCARDS.filter(c => state.cardStatus[c.id] !== 'mastered').map(c => c.id);
+        const done = FLASHCARDS.filter(c => state.cardStatus[c.id] === 'mastered').map(c => c.id);
+        const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+        state.cardQueue = [...shuffle(unmastered), ...shuffle(done)];
+        state.cardPos = 0; state.cardFlipped = false; renderStage();
+      });
+
+      const fc = document.getElementById('fc-card');
+      if (fc) {
+        fc.addEventListener('click', () => { state.cardFlipped = !state.cardFlipped; fc.classList.toggle('rotate-y-180', state.cardFlipped); });
+        document.getElementById('btn-fc-prev').addEventListener('click', () => { state.cardFlipped = false; state.cardPos = (safePos - 1 + deck.length) % deck.length; renderStage(); });
+        document.getElementById('btn-fc-next').addEventListener('click', () => { state.cardFlipped = false; state.cardPos = (safePos + 1) % deck.length; renderStage(); });
+        document.getElementById('btn-fc-master').addEventListener('click', () => {
+          state.cardStatus[card.id] = 'mastered';
+          SafeStore.set('physcore_w3_cardstatus', state.cardStatus);
+          state.cardFlipped = false; state.cardPos = (safePos + 1) % deck.length; renderStage();
+        });
+        document.getElementById('btn-fc-review').addEventListener('click', () => {
+          state.cardStatus[card.id] = 'review';
+          SafeStore.set('physcore_w3_cardstatus', state.cardStatus);
+          // Re-insert 3 slots ahead for spaced repetition
+          const qIdx = state.cardQueue.indexOf(card.id);
+          if (qIdx >= 0) {
+            state.cardQueue.splice(qIdx, 1);
+            state.cardQueue.splice(Math.min(qIdx + 3, state.cardQueue.length), 0, card.id);
+          }
+          state.cardFlipped = false; renderStage();
+        });
+      }
+
+      renderMathSafe(stage);
+    }
+
+    // --- TAB 3: 4 INTERACTIVE PHYSICS VERIFICATION CALCULATORS ---
+    function renderSolver(stage) {
+      const tabs = [
+        { id: 'rolling', label: '1. Rolling Bidang Miring' },
+        { id: 'elastic', label: '2. Elastisitas & Kawat' },
+        { id: 'fluid', label: '3. Hidrostatik & Apung' },
+        { id: 'waveshm', label: '4. Gelombang & GHS' }
+      ];
+
+      stage.innerHTML = `
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 sm:p-5 space-y-5">
+          <div class="flex flex-wrap items-center gap-1.5 pb-3 border-b border-slate-200 dark:border-slate-800">
+            ${tabs.map(t => `<button type="button" data-stab="${t.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+              state.solverTab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }">${t.label}</button>`).join('')}
+          </div>
+          <div id="solver-body" class="space-y-4"></div>
+        </section>
+      `;
+
+      stage.querySelectorAll('button[data-stab]').forEach(b => {
+        b.addEventListener('click', () => { state.solverTab = b.dataset.stab; renderStage(); });
+      });
+
+      renderSolverBody();
+    }
+
+    function renderSolverBody() {
+      const body = document.getElementById('solver-body');
+      const inpCls = 'w-full px-3 py-2 rounded-xl font-mono text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500';
+
+      if (state.solverTab === 'rolling') {
+        const s = state.sRoll;
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="space-y-1">
+              <span class="text-xs font-semibold text-slate-500">Bentuk Benda (c = I/MR²)</span>
+              <select id="r-shape" class="${inpCls}">
+                <option value="0.5" ${s.shape==='0.5'?'selected':''}>Silinder Pejal (c = 1/2)</option>
+                <option value="1" ${s.shape==='1'?'selected':''}>Cincin / Silinder Berongga (c = 1)</option>
+                <option value="0.4" ${s.shape==='0.4'?'selected':''}>Bola Pejal (c = 2/5)</option>
+                <option value="0.6667" ${s.shape==='0.6667'?'selected':''}>Kulit Bola Tipis (c = 2/3)</option>
+              </select>
+            </label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Sudut Bidang θ (derajat)</span><input id="r-theta" type="number" step="any" value="${s.theta}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Ketinggian H (m)</span><input id="r-H" type="number" step="any" value="${s.H}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Gravitasi g (m/s²)</span><input id="r-g" type="number" step="any" value="${s.g}" class="${inpCls}"/></label>
+          </div>
+          <div id="solver-out" class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950 border border-indigo-200 dark:border-cyan-500/30 space-y-2 text-xs sm:text-sm"></div>
+        `;
+        const update = () => {
+          s.shape = document.getElementById('r-shape').value;
+          s.theta = document.getElementById('r-theta').value;
+          s.H = document.getElementById('r-H').value;
+          s.g = document.getElementById('r-g').value;
+          const c = parseFloat(s.shape), th = parseFloat(s.theta) * Math.PI / 180, H = parseFloat(s.H), g = parseFloat(s.g);
+          const out = document.getElementById('solver-out');
+          if ([c, th, H, g].some(v => Number.isNaN(v)) || th <= 0 || th >= Math.PI/2 || H <= 0 || g <= 0) {
+            out.innerHTML = '<span class="text-rose-500">Masukkan sudut 0° < θ < 90°, H > 0, dan g > 0.</span>'; return;
+          }
+          const a = (g * Math.sin(th)) / (1 + c);
+          const muMin = (c / (1 + c)) * Math.tan(th);
+          const vBase = Math.sqrt((2 * g * H) / (1 + c));
+          out.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Percepatan a_com</div><div class="font-mono text-lg font-bold text-cyan-600 dark:text-cyan-400">${a.toFixed(3)} m/s²</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Gesek Statis Min. μ_s,min</div><div class="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">${muMin.toFixed(4)}</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Kelajuan di Dasar v_base</div><div class="font-mono text-lg font-bold text-indigo-600 dark:text-indigo-400">${vBase.toFixed(3)} m/s</div></div>
+            </div>
+            <div class="pt-1 overflow-x-auto">
+              $$a_{\\text{com}} = \\frac{g\\sin\\theta}{1+c} = ${a.toFixed(3)}\\text{ m/s}^2, \\quad \\mu_{s,\\min} = \\frac{c}{1+c}\\tan\\theta = ${muMin.toFixed(4)}, \\quad v_{\\text{base}} = \\sqrt{\\frac{2gH}{1+c}} = ${vBase.toFixed(3)}\\text{ m/s}$$
+            </div>
+          `;
+          renderMathSafe(out);
+        };
+        ['r-shape','r-theta','r-H','r-g'].forEach(id => document.getElementById(id).addEventListener('input', update));
+        update();
+      }
+
+      if (state.solverTab === 'elastic') {
+        const s = state.sElas;
+        body.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Gaya Tarik F (N)</span><input id="e-F" type="number" step="any" value="${s.F}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Panjang Awal L₀ (m)</span><input id="e-L0" type="number" step="any" value="${s.L0}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Jari-jari Kawat r (mm)</span><input id="e-r" type="number" step="any" value="${s.rmm}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Modulus Young Y (GPa)</span><input id="e-Y" type="number" step="any" value="${s.Ygpa}" class="${inpCls}"/></label>
+          </div>
+          <div id="solver-out" class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950 border border-indigo-200 dark:border-cyan-500/30 space-y-2 text-xs sm:text-sm"></div>
+        `;
+        const update = () => {
+          s.F = document.getElementById('e-F').value; s.L0 = document.getElementById('e-L0').value;
+          s.rmm = document.getElementById('e-r').value; s.Ygpa = document.getElementById('e-Y').value;
+          const F = parseFloat(s.F), L0 = parseFloat(s.L0), r = parseFloat(s.rmm)*1e-3, Y = parseFloat(s.Ygpa)*1e9;
+          const out = document.getElementById('solver-out');
+          if ([F,L0,r,Y].some(v => Number.isNaN(v) || v <= 0)) { out.innerHTML = '<span class="text-rose-500">Semua input harus positif.</span>'; return; }
+          const A = Math.PI * r * r, stress = F / A, dL = (F * L0) / (A * Y), strain = dL / L0;
+          const piCoeff = (dL * Math.PI * 100); // coefficient of (1/pi)*10^-2 m
+          out.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Tegangan σ = F/A</div><div class="font-mono text-base font-bold text-indigo-500">${(stress/1e6).toFixed(2)} MPa</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Regangan ε = ΔL/L₀</div><div class="font-mono text-base font-bold text-cyan-500">${strain.toExponential(3)}</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Pertambahan Panjang ΔL</div><div class="font-mono text-base font-bold text-emerald-500">${(dL*1000).toFixed(4)} mm</div></div>
+            </div>
+            <div class="pt-1 overflow-x-auto">
+              $$\\Delta L = \\frac{F L_0}{\\pi r^2 Y} = \\frac{${piCoeff.toFixed(3)}}{\\pi}\\times 10^{-2}\\text{ m} = ${(dL*1000).toFixed(4)}\\text{ mm}$$
+            </div>
+          `;
+          renderMathSafe(out);
+        };
+        ['e-F','e-L0','e-r','e-Y'].forEach(id => document.getElementById(id).addEventListener('input', update));
+        update();
+      }
+
+      if (state.solverTab === 'fluid') {
+        const s = state.sFluid;
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">ρ_fluida (kg/m³)</span><input id="f-rhof" type="number" step="any" value="${s.rhof}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">ρ_benda (kg/m³)</span><input id="f-rhos" type="number" step="any" value="${s.rhos}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Luas Alas A (cm²)</span><input id="f-A" type="number" step="any" value="${s.Acm2}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Tinggi Silinder H (cm)</span><input id="f-H" type="number" step="any" value="${s.Hcm}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Tercelup (%)</span><input id="f-sub" type="number" min="0" max="100" step="any" value="${s.fsub}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">P₀ Atmosfer (Pa)</span><input id="f-P0" type="number" step="any" value="${s.P0}" class="${inpCls}"/></label>
+            <label class="space-y-1"><span class="text-xs font-semibold text-slate-500">Gravitasi g (m/s²)</span><input id="f-g" type="number" step="any" value="${s.g}" class="${inpCls}"/></label>
+          </div>
+          <div id="solver-out" class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950 border border-indigo-200 dark:border-cyan-500/30 space-y-2 text-xs sm:text-sm"></div>
+        `;
+        const update = () => {
+          s.rhof = document.getElementById('f-rhof').value; s.rhos = document.getElementById('f-rhos').value;
+          s.Acm2 = document.getElementById('f-A').value; s.Hcm = document.getElementById('f-H').value;
+          s.fsub = document.getElementById('f-sub').value; s.P0 = document.getElementById('f-P0').value; s.g = document.getElementById('f-g').value;
+          const rf = parseFloat(s.rhof), rs = parseFloat(s.rhos), A = parseFloat(s.Acm2)*1e-4, H = parseFloat(s.Hcm)*1e-2, fs = parseFloat(s.fsub)/100, P0 = parseFloat(s.P0), g = parseFloat(s.g);
+          const out = document.getElementById('solver-out');
+          if ([rf,rs,A,H,fs,P0,g].some(v => Number.isNaN(v)) || rf<=0 || rs<=0 || A<=0 || H<=0 || fs<0 || fs>1) {
+            out.innerHTML = '<span class="text-rose-500">Periksa nilai input (tercelup 0–100%).</span>'; return;
+          }
+          const V = A * H, Vsub = V * fs, h = H * fs;
+          const W = rs * V * g, FA = rf * Vsub * g, Wapp = W - FA;
+          const Pgauge = rf * g * h, Pabs = P0 + Pgauge, Falas = Pabs * A;
+          out.innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Berat Udara W / Apung F_A</div><div class="font-mono text-sm font-bold text-indigo-500">${W.toFixed(2)} N / ${FA.toFixed(2)} N</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Berat Semu W′ = W − F_A</div><div class="font-mono text-sm font-bold text-emerald-500">${Wapp.toFixed(2)} N</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">P_gauge / P_abs Alas</div><div class="font-mono text-sm font-bold text-cyan-500">${Pgauge.toFixed(0)} / ${Pabs.toFixed(0)} Pa</div></div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[11px] text-slate-500">Gaya Tekan Alas F_alas</div><div class="font-mono text-sm font-bold text-amber-500">${Falas.toFixed(2)} N</div></div>
+            </div>
+            <div class="pt-1 overflow-x-auto">
+              $$F_A = \\rho_f g V_{s,\\text{sub}} = ${FA.toFixed(2)}\\text{ N}, \\quad W' = W - F_A = ${Wapp.toFixed(2)}\\text{ N}, \\quad F_{\\text{alas}} = (P_0 + \\rho_f g h)A = ${Falas.toFixed(2)}\\text{ N}$$
+            </div>
+          `;
+          renderMathSafe(out);
+        };
+        ['f-rhof','f-rhos','f-A','f-H','f-sub','f-P0','f-g'].forEach(id => document.getElementById(id).addEventListener('input', update));
+        update();
+      }
+
+      if (state.solverTab === 'waveshm') {
+        const s = state.sWave;
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="text-xs font-mono font-bold uppercase text-cyan-600 dark:text-cyan-400">A. Gelombang pada Tali</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="space-y-1"><span class="text-xs text-slate-500">Tegangan F_T (N)</span><input id="w-FT" type="number" step="any" value="${s.FT}" class="${inpCls}"/></label>
+                <label class="space-y-1"><span class="text-xs text-slate-500">Rapat μ (kg/m)</span><input id="w-mu" type="number" step="any" value="${s.mu}" class="${inpCls}"/></label>
+                <label class="space-y-1"><span class="text-xs text-slate-500">Amplitudo y_m (m)</span><input id="w-ym" type="number" step="any" value="${s.ym}" class="${inpCls}"/></label>
+                <label class="space-y-1"><span class="text-xs text-slate-500">Frekuensi ω (rad/s)</span><input id="w-w" type="number" step="any" value="${s.wWave}" class="${inpCls}"/></label>
+              </div>
+              <div id="wave-out" class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"></div>
+            </div>
+
+            <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="text-xs font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400">B. Osilasi Pegas (GHS &amp; Teredam)</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="space-y-1"><span class="text-xs text-slate-500">Konstanta k (N/m)</span><input id="s-k" type="number" step="any" value="${s.k}" class="${inpCls}"/></label>
+                <label class="space-y-1"><span class="text-xs text-slate-500">Massa m (kg)</span><input id="s-m" type="number" step="any" value="${s.m}" class="${inpCls}"/></label>
+                <label class="space-y-1"><span class="text-xs text-slate-500">Amplitudo x_m (m)</span><input id="s-xm" type="number" step="any" value="${s.xm}" class="${inpCls}"/></label>
+                <label class="space-y-1"><span class="text-xs text-slate-500">Redaman b (kg/s)</span><input id="s-b" type="number" step="any" value="${s.b}" class="${inpCls}"/></label>
+              </div>
+              <div id="shm-out" class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"></div>
+            </div>
+          </div>
+        `;
+        const update = () => {
+          s.FT = document.getElementById('w-FT').value; s.mu = document.getElementById('w-mu').value;
+          s.ym = document.getElementById('w-ym').value; s.wWave = document.getElementById('w-w').value;
+          s.k = document.getElementById('s-k').value; s.m = document.getElementById('s-m').value;
+          s.xm = document.getElementById('s-xm').value; s.b = document.getElementById('s-b').value;
+
+          const FT = parseFloat(s.FT), mu = parseFloat(s.mu), ym = parseFloat(s.ym), ww = parseFloat(s.wWave);
+          const wOut = document.getElementById('wave-out');
+          if ([FT,mu,ym,ww].every(v => !Number.isNaN(v) && v > 0)) {
+            const v = Math.sqrt(FT / mu), Pavg = 0.5 * mu * v * Math.pow(ww * ym, 2);
+            wOut.innerHTML = `$$v = \\sqrt{\\frac{F_T}{\\mu}} = ${v.toFixed(2)}\\text{ m/s}, \\quad P_{\\text{avg}} = \\frac{1}{2}\\mu v(\\omega y_m)^2 = ${Pavg.toFixed(3)}\\text{ W}$$`;
+            renderMathSafe(wOut);
+          } else wOut.innerHTML = '<span class="text-rose-500">Input harus > 0.</span>';
+
+          const k = parseFloat(s.k), m = parseFloat(s.m), xm = parseFloat(s.xm), b = parseFloat(s.b);
+          const sOut = document.getElementById('shm-out');
+          if ([k,m,xm].every(v => !Number.isNaN(v) && v > 0) && !Number.isNaN(b) && b >= 0) {
+            const w = Math.sqrt(k/m), T = 2*Math.PI/w, f = 1/T, vmax = w*xm, E = 0.5*k*xm*xm;
+            const bc = 2*Math.sqrt(m*k);
+            let reg = b === 0 ? 'Tak Teredam (GHS Ideal)' : b < bc ? `Underdamped (ω_D = ${Math.sqrt(k/m - (b*b)/(4*m*m)).toFixed(2)} rad/s)` : Math.abs(b-bc)<1e-6 ? 'Critical Damping' : 'Overdamped';
+            sOut.innerHTML = `$$\\omega = ${w.toFixed(2)}\\text{ rad/s}, \\; T = ${T.toFixed(3)}\\text{ s}, \\; f = ${f.toFixed(2)}\\text{ Hz}, \\; E = ${E.toFixed(3)}\\text{ J}$$<div class="text-center font-mono text-[11px] text-emerald-600 dark:text-emerald-400">b_c = 2√(mk) = ${bc.toFixed(2)} kg/s ⇒ Rezim: <strong>${reg}</strong></div>`;
+            renderMathSafe(sOut);
+          } else sOut.innerHTML = '<span class="text-rose-500">Input k, m, x_m > 0 dan b ≥ 0.</span>';
+        };
+        ['w-FT','w-mu','w-ym','w-w','s-k','s-m','s-xm','s-b'].forEach(id => document.getElementById(id).addEventListener('input', update));
+        update();
+      }
+    }
+
+    function renderStage() {
+      applyTheme();
+      renderTabButtons();
+      const stage = document.getElementById('tab-stage');
+      if (state.tab === 'vault') renderVault(stage);
+      else if (state.tab === 'cards') renderFlashcards(stage);
+      else renderSolver(stage);
+    }
+
+    ['vault', 'cards', 'solver'].forEach(t => {
+      document.getElementById('tab-' + t).addEventListener('click', () => {
+        state.tab = t; SafeStore.set('physcore_w3_tab', t); renderStage();
+      });
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      SafeStore.set('physcore_theme_shared', state.theme); applyTheme();
+    });
+
+    window.addEventListener('keydown', e => {
+      if (state.tab !== 'cards') return;
+      if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+      const deck = getFilteredDeck();
+      if (!deck.length) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.cardFlipped = !state.cardFlipped;
+        const fc = document.getElementById('fc-card');
+        if (fc) fc.classList.toggle('rotate-y-180', state.cardFlipped);
+      } else if (e.code === 'ArrowRight') {
+        state.cardFlipped = false; state.cardPos = (state.cardPos + 1) % deck.length; renderStage();
+      } else if (e.code === 'ArrowLeft') {
+        state.cardFlipped = false; state.cardPos = (state.cardPos - 1 + deck.length) % deck.length; renderStage();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', renderStage);
+    window.addEventListener('load', () => renderMathSafe(document.getElementById('tab-stage')));
+  </script>
+</body>
+</html>

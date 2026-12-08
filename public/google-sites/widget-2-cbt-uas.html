@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysCore IA — Widget 2: Authentic UAS CBT Simulator & CPMK Self-Grader</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; margin: 0.35rem 0; }
+    .katex { font-size: 1.01em; }
+    .drawer-backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+  <div id="app" class="w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Arena Bar -->
+    <header class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-sm p-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Title & Mode Switch -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shrink-0 font-mono font-bold text-sm">
+            UAS
+          </div>
+          <div>
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+              Latihan Ujian 2 FI-1101 + Drill Weeks 5–11
+            </div>
+            <h1 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              Simulasi CBT &amp; Penilai Rubrik CPMK
+            </h1>
+          </div>
+        </div>
+
+        <!-- Timer + Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="timer-box" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 font-mono text-sm font-bold text-slate-900 dark:text-cyan-300 tabular-nums">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+            <span id="timer-display">02:00:00</span>
+            <div class="flex items-center gap-1 ml-1 pl-2 border-l border-slate-300 dark:border-slate-700">
+              <button id="btn-timer-toggle" type="button" title="Start / Pause Timer" class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-sans font-bold hover:bg-indigo-500">Mulai</button>
+              <button id="btn-timer-reset" type="button" title="Reset 120 Menit" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] hover:bg-slate-300 dark:hover:bg-slate-700">↺</button>
+            </div>
+          </div>
+
+          <button id="btn-formula-drawer" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors">
+            📜 Contekan Rumus
+          </button>
+
+          <button id="btn-scratchpad-toggle" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 transition-colors">
+            ✎ Coretan
+          </button>
+
+          <button id="btn-submit-score" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
+            ✓ Hitung Nilai
+          </button>
+
+          <button id="theme-toggle" type="button" aria-label="Toggle theme" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300">
+            ☀/☾
+          </button>
+        </div>
+      </div>
+
+      <!-- Set Switcher & Mode Switcher Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <!-- Question Set -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-set-a" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+            Set A: 5 Soal Asli Ujian 2 ITB (100 pt)
+          </button>
+          <button id="btn-set-b" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+            Set B: 7 Soal Drill Tambahan (Weeks 5–11)
+          </button>
+        </div>
+
+        <!-- Study vs Exam Mode -->
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 self-start">
+          <button id="btn-mode-exam" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">
+            Mode Simulasi (Tertutup)
+          </button>
+          <button id="btn-mode-study" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors">
+            Mode Belajar &amp; Rubrik CPMK
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collapsible Digital Scratchpad -->
+    <section id="scratchpad-panel" class="hidden rounded-2xl border border-indigo-300/70 dark:border-indigo-500/30 bg-white dark:bg-slate-900 p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <label for="scratchpad-text" class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-700 dark:text-cyan-400">
+          Kertas Coret-Coret Digital (Auto-Save)
+        </label>
+        <button id="btn-clear-scratch" type="button" class="text-xs font-semibold text-rose-500 hover:underline">Bersihkan</button>
+      </div>
+      <textarea id="scratchpad-text" rows="3" placeholder="Tulis langkah penurunan, konversi satuan, atau angka sementara di sini..." class="w-full rounded-xl p-3 font-mono text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+    </section>
+
+    <!-- Score Summary Panel (shown on Submit) -->
+    <section id="score-panel" class="hidden rounded-2xl border border-emerald-500/40 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5"></section>
+
+    <!-- Main Workspace: Navigator + Active Problem -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Navigator Sidebar -->
+      <aside class="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Navigasi Soal</span>
+          <span id="live-score-pill" class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">0/100 pt</span>
+        </div>
+        <div id="question-nav" class="grid grid-cols-5 lg:grid-cols-4 gap-2"></div>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span> Soal aktif</div>
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Sudah dinilai / terisi</div>
+        </div>
+      </aside>
+
+      <!-- Active Problem Panel -->
+      <main class="lg:col-span-9 space-y-4 min-w-0">
+        <div id="problem-container" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 sm:p-6 space-y-5"></div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-prev" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 disabled:opacity-40 hover:border-cyan-500/50">← Sebelumnya</button>
+          <span id="stepper-label" class="font-mono text-xs text-slate-500 dark:text-slate-400">1 / 5</span>
+          <button id="btn-next" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40">Berikutnya →</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Formula Drawer ("Contekan Rumus") -->
+  <div id="formula-drawer" class="hidden fixed inset-0 z-50 flex justify-end drawer-backdrop" role="dialog" aria-modal="true" aria-label="Contekan Rumus Ujian 2">
+    <div class="w-full max-w-lg h-full bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div>
+          <div class="text-[11px] font-mono font-bold uppercase text-cyan-600 dark:text-cyan-400">Referensi Rumus Ujian 2</div>
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Contekan Rumus &amp; Trigonometri Ujian 2</h2>
+        </div>
+        <button id="btn-close-drawer" type="button" class="px-2.5 py-1 rounded-lg text-sm font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">✕</button>
+      </div>
+      <div id="drawer-body" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="rounded-xl p-3 bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-500/30">
+          <strong>Konstanta Ujian 2:</strong> \(g = 10\text{ m/s}^2\), \(1\text{ atm} \approx 10^5\text{ Pa}\), \(\rho_{\text{air}} = 1000\text{ kg/m}^3\).
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-mono text-xs font-bold uppercase text-indigo-600 dark:text-indigo-300">6 Identitas Trigonometri (Referensi Ujian)</h3>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5 overflow-x-auto">
+            <div>$$\cos a + \cos b = 2\cos\!\left(\frac{a+b}{2}\right)\cos\!\left(\frac{a-b}{2}\right)$$</div>
+            <div>$$\cos a - \cos b = -2\sin\!\left(\frac{a+b}{2}\right)\sin\!\left(\frac{a-b}{2}\right)$$</div>
+            <div>$$\sin a + \sin b = 2\sin\!\left(\frac{a+b}{2}\right)\cos\!\left(\frac{a-b}{2}\right)$$</div>
+            <div>$$\sin a - \sin b = 2\cos\!\left(\frac{a+b}{2}\right)\sin\!\left(\frac{a-b}{2}\right)$$</div>
+            <div>$$\tan(a \pm b) = \frac{\tan a \pm \tan b}{1 \mp \tan a\tan b}$$</div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-mono text-xs font-bold uppercase text-indigo-600 dark:text-indigo-300">Rumus Inti Minggu 5–11</h3>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+            <div><strong>Rotasi &amp; Rolling:</strong> \(I_{\text{sil}}=\tfrac{1}{2}MR^2\), \(I_{\text{bola}}=\tfrac{2}{5}MR^2\), \(I_{\text{btg}}=\tfrac{1}{12}ML^2\), \(I = I_{\text{com}} + l^2 M\), \(v_{\text{com}}=r\omega\), \(a_{\text{com}}=\frac{g\sin\theta}{1+I_O/(mr^2)}\)</div>
+            <div><strong>Elastisitas:</strong> \(\Delta l = \frac{Fl_0}{AY}\) (\(A=\pi r^2\)), \(G = \frac{F/A}{\Delta x/L}\), \(p = B\frac{\Delta V}{V}\)</div>
+            <div><strong>Osilasi:</strong> \(\omega = \sqrt{k/m}\), \(E = \tfrac{1}{2}kx_m^2\), \(T_{\text{fisis}} = 2\pi\sqrt{\frac{I}{lmg}}\), \(b_c = 2\sqrt{mk}\)</div>
+            <div><strong>Gelombang &amp; Doppler:</strong> \(v=\sqrt{F_T/\mu}=\sqrt{B/\rho}\), \(P_{\text{avg}}=\tfrac{1}{2}\mu v(\omega y_m)^2\), \(f_P = f_s\frac{v\pm v_P}{v\pm v_S}\)</div>
+            <div><strong>Fluida &amp; Bendungan:</strong> \(P=P_0+\rho gy\), \(F_A=\rho_f g V_{s,\text{sub}}\), \(P+\tfrac{1}{2}\rho v^2+\rho gy=\text{konstan}\), \(F_h=\tfrac{1}{2}\rho g WD^2\), \(r_{\text{eff}}=\tfrac{1}{3}D\)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SafeStore = (() => {
+      const mem = Object.create(null);
+      return {
+        get(k, fb) {
+          try { const v = window.localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; }
+          catch (e) { return k in mem ? mem[k] : fb; }
+        },
+        set(k, v) {
+          mem[k] = v;
+          try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+        }
+      };
+    })();
+
+    function getDiagramSVG(id) {
+      if (id === 'soal1-schema') {
+        return `<figure class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3">
+          <svg viewBox="0 0 380 180" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Silinder pejal di puncak bidang miring">
+            <line x1="25" y1="154" x2="355" y2="154" stroke="#64748b" stroke-width="2.5"/>
+            <polygon points="75,46 75,154 316,154" fill="rgba(79,70,229,0.12)" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="60" y1="46" x2="60" y2="154" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="53" y="104" text-anchor="end" fill="#06b6d4" font-family="monospace" font-size="11" font-weight="bold">H=30m</text>
+            <path d="M 278 154 A 38 38 0 0 1 286 140" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <text x="262" y="146" fill="#f59e0b" font-family="serif" font-style="italic" font-size="14" font-weight="bold">θ</text>
+            <g transform="translate(116,46)">
+              <circle cx="0" cy="0" r="21" fill="rgba(6,182,212,0.22)" stroke="#06b6d4" stroke-width="2.4"/>
+              <circle cx="0" cy="0" r="3" fill="#06b6d4"/>
+              <line x1="0" y1="0" x2="17" y2="-10" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <text x="2" y="-8" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="bold">R</text>
+            </g>
+            <text x="160" y="45" fill="#818cf8" font-family="monospace" font-size="11">I = ½MR², tan θ = 3/4</text>
+          </svg>
+          <figcaption class="text-center text-[11px] text-slate-500 mt-1">Skema Soal 1: Silinder pejal dilepas dari diam di puncak H = 30 m.</figcaption>
+        </figure>`;
+      }
+      if (id === 'soal1-fbd') {
+        return `<figure class="rounded-xl border border-emerald-500/35 bg-slate-50 dark:bg-slate-950/80 p-3">
+          <svg viewBox="0 0 380 198" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Diagram gaya bebas silinder">
+            <defs>
+              <marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#10b981"/></marker>
+              <marker id="ac" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#06b6d4"/></marker>
+              <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f43f5e"/></marker>
+            </defs>
+            <line x1="35" y1="172" x2="345" y2="172" stroke="#64748b" stroke-width="2.5"/>
+            <line x1="65" y1="54" x2="290" y2="172" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="178" cy="84" r="25" fill="rgba(148,163,184,0.16)" stroke="#cbd5e1" stroke-width="2.4"/>
+            <circle cx="178" cy="84" r="3" fill="#f43f5e"/>
+            <line x1="166" y1="107" x2="205" y2="33" stroke="#10b981" stroke-width="2.5" marker-end="url(#ag)"/>
+            <text x="212" y="34" fill="#10b981" font-family="monospace" font-size="12" font-weight="bold">F_N (1 pt)</text>
+            <line x1="166" y1="107" x2="106" y2="75" stroke="#06b6d4" stroke-width="2.5" marker-end="url(#ac)"/>
+            <text x="52" y="66" fill="#06b6d4" font-family="monospace" font-size="12" font-weight="bold">f_s (2 pt)</text>
+            <line x1="178" y1="84" x2="178" y2="158" stroke="#f43f5e" stroke-width="2.5" marker-end="url(#ar)"/>
+            <text x="168" y="158" text-anchor="end" fill="#f43f5e" font-family="monospace" font-size="12" font-weight="bold">F_g = Mg (2 pt)</text>
+          </svg>
+          <figcaption class="text-center text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">Diagram Gaya Bebas (Rubrik CPMK) (5 Poin): f_s ke atas bidang, F_g ke bawah, F_N tegak lurus bidang.</figcaption>
+        </figure>`;
+      }
+      if (id === 'soal2-beam') {
+        return `<figure class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3">
+          <svg viewBox="0 0 400 175" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Batang tak homogen digantung dua tali">
+            <rect x="38" y="12" width="324" height="20" rx="3" fill="rgba(148,163,184,0.35)" stroke="#64748b" stroke-width="1.5"/>
+            <text x="200" y="26" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">Atap</text>
+            <line x1="70" y1="32" x2="108" y2="106" stroke="#06b6d4" stroke-width="2.2"/>
+            <line x1="335" y1="32" x2="270" y2="106" stroke="#818cf8" stroke-width="2.2"/>
+            <line x1="108" y1="32" x2="108" y2="106" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="270" y1="32" x2="270" y2="106" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="90" y="72" fill="#06b6d4" font-family="serif" font-style="italic" font-size="14" font-weight="bold">θ</text>
+            <text x="278" y="72" fill="#818cf8" font-family="serif" font-style="italic" font-size="14" font-weight="bold">φ</text>
+            <rect x="108" y="106" width="162" height="15" rx="2" fill="rgba(148,163,184,0.4)" stroke="#cbd5e1" stroke-width="1.8"/>
+            <circle cx="148" cy="113" r="4" fill="#f43f5e"/>
+            <line x1="148" y1="118" x2="148" y2="156" stroke="#f43f5e" stroke-width="2"/>
+            <polygon points="144,152 152,152 148,160" fill="#f43f5e"/>
+            <text x="156" y="152" fill="#f43f5e" font-family="monospace" font-size="11" font-weight="bold">mg (x = 1,5 m)</text>
+            <text x="188" y="98" fill="#94a3b8" font-family="monospace" font-size="11">L = 6 m</text>
+          </svg>
+          <figcaption class="text-center text-[11px] text-slate-500 mt-1">Skema Soal 2: Batang non-homogen horizontal, pusat massa x = 1,5 m dari kiri, θ + φ = 90°.</figcaption>
+        </figure>`;
+      }
+      if (id === 'soal3-fluid') {
+        return `<figure class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3">
+          <svg viewBox="0 0 420 170" class="w-full max-w-lg mx-auto h-auto" role="img" aria-label="Penimbangan silinder di udara, setengah, dan penuh di air">
+            ${[
+              { lbl: '(i) Udara', x: 35, wy: 105, cy: 60 },
+              { lbl: '(ii) ½ Air', x: 165, wy: 98, cy: 81 },
+              { lbl: '(iii) Penuh', x: 295, wy: 88, cy: 102 }
+            ].map((s, i) => `
+              <g transform="translate(${s.x},0)">
+                <rect x="35" y="10" width="16" height="24" rx="3" fill="#64748b"/>
+                <line x1="43" y1="34" x2="43" y2="${s.cy}" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M 8 80 L 8 142 L 78 142 L 78 80" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+                ${i > 0 ? `<rect x="10" y="${s.wy}" width="66" height="${140 - s.wy}" fill="rgba(6,182,212,0.22)"/><line x1="10" y1="${s.wy}" x2="76" y2="${s.wy}" stroke="#06b6d4" stroke-width="1.5"/>` : ''}
+                <rect x="30" y="${s.cy}" width="26" height="32" rx="2" fill="rgba(79,70,229,0.45)" stroke="#818cf8" stroke-width="1.8"/>
+                <text x="43" y="158" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">${s.lbl}</text>
+              </g>
+            `).join('')}
+          </svg>
+          <figcaption class="text-center text-[11px] text-slate-500 mt-1">Skema Soal 3: Silinder A = 10 cm², H = 10 cm, ρ_s = 8000 kg/m³ ditimbang di 3 kondisi.</figcaption>
+        </figure>`;
+      }
+      if (id === 'soal4-shm') {
+        return `<figure class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3">
+          <svg viewBox="0 0 380 120" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="Sistem balok pegas horizontal">
+            <rect x="24" y="16" width="12" height="78" fill="#64748b"/>
+            <line x1="24" y1="94" x2="356" y2="94" stroke="#94a3b8" stroke-width="2.2"/>
+            <polyline points="36,70 58,70 66,56 78,84 90,56 102,84 114,56 126,84 138,56 146,70 168,70" fill="none" stroke="#06b6d4" stroke-width="2.3" stroke-linejoin="round"/>
+            <text x="76" y="46" fill="#06b6d4" font-family="monospace" font-size="11" font-weight="bold">k = 50 N/m</text>
+            <rect x="168" y="46" width="54" height="47" rx="5" fill="rgba(79,70,229,0.3)" stroke="#818cf8" stroke-width="2.2"/>
+            <text x="195" y="74" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">0,5 kg</text>
+            <line x1="168" y1="30" x2="115" y2="30" stroke="#f43f5e" stroke-width="2.2"/>
+            <polygon points="118,25 118,35 108,30" fill="#f43f5e"/>
+            <text x="174" y="34" fill="#f43f5e" font-family="monospace" font-size="11" font-weight="bold">v(0) = −1 m/s</text>
+            <text x="184" y="112" fill="#10b981" font-family="monospace" font-size="11">x = 0</text>
+          </svg>
+        </figure>`;
+      }
+      if (id === 'soal5-waves') {
+        const pts = [];
+        for (let i = 0; i <= 120; i++) {
+          const x = (i / 120) * 8;
+          const y = -6 * Math.sin(0.5 * Math.PI * x);
+          pts.push(`${(42 + (x / 8) * 316).toFixed(1)},${(62 - (y / 9) * 46).toFixed(1)}`);
+        }
+        return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <figure class="rounded-xl border border-rose-500/35 bg-slate-50 dark:bg-slate-950/80 p-2.5">
+            <div class="text-[11px] font-mono font-bold text-rose-500 text-center mb-1">t = 20,0 ms ⇒ y(x) = −6 sin(0,5πx)</div>
+            <svg viewBox="0 0 380 124" class="w-full h-auto"><line x1="42" y1="62" x2="362" y2="62" stroke="#64748b" stroke-width="1.4"/><line x1="42" y1="12" x2="42" y2="112" stroke="#64748b" stroke-width="1.4"/><text x="34" y="34" text-anchor="end" fill="#94a3b8" font-size="10" font-family="monospace">+6</text><text x="34" y="66" text-anchor="end" fill="#94a3b8" font-size="10" font-family="monospace">0</text><text x="34" y="96" text-anchor="end" fill="#94a3b8" font-size="10" font-family="monospace">−6</text>${[0,1,2,3,4,5,6,7,8].map(v => `<text x="${42+(v/8)*316}" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">${v}</text>`).join('')}<polyline points="${pts.join(' ')}" fill="none" stroke="#f43f5e" stroke-width="2.5"/></svg>
+          </figure>
+          <figure class="rounded-xl border border-cyan-500/35 bg-slate-50 dark:bg-slate-950/80 p-2.5">
+            <div class="text-[11px] font-mono font-bold text-cyan-500 text-center mb-1">t = 30,0 ms ⇒ y(x) = 0 (Garis Datar)</div>
+            <svg viewBox="0 0 380 124" class="w-full h-auto"><line x1="42" y1="12" x2="42" y2="112" stroke="#64748b" stroke-width="1.4"/><text x="34" y="66" text-anchor="end" fill="#94a3b8" font-size="10" font-family="monospace">0</text>${[0,1,2,3,4,5,6,7,8].map(v => `<text x="${42+(v/8)*316}" y="118" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">${v}</text>`).join('')}<line x1="42" y1="62" x2="358" y2="62" stroke="#06b6d4" stroke-width="3"/></svg>
+          </figure>
+        </div>`;
+      }
+      return '';
+    }
+
+    // SET A: 5 Authentic Problems from Solusi Ujian 2 Sesi 1 Fisdas.pdf (Exact 100 pts total)
+    const SET_A = [
+      {
+        id: 'uas1', num: 1, points: 20, topic: 'Week 7 · Gerak Menggelinding',
+        title: 'Silinder Pejal Menggelinding Tanpa Slip di Bidang Miring',
+        statement: String.raw`Sebuah silinder pejal bermassa \(M\) menggelinding menuruni bidang miring tanpa tergelincir (tanpa slip) dari kondisi tidak bergerak di puncak permukaan bidang miring. Momen inersia silinder pejal adalah \(I = \frac{1}{2}MR^2\), sudut bidang miring terhadap horizontal memenuhi \(\tan\theta = \frac{3}{4}\), dan tinggi maksimum bidang miring adalah \(H = 30\text{ m}\). Gunakan percepatan gravitasi \(g = 10\text{ m/s}^2\).`,
+        diagram: 'soal1-schema',
+        parts: [
+          {
+            lbl: 'a', pts: 5, cpmk: 'CPMK 1 & 2',
+            prompt: 'Gambarkanlah gaya-gaya yang bekerja pada silinder ketika menuruni bidang miring.',
+            solDiagram: 'soal1-fbd',
+            steps: [
+              String.raw`Tiga gaya bekerja pada silinder: **gaya gesek statis** \(\vec{f}_s\) di titik kontak mengarah ke atas bidang miring, **gaya gravitasi** \(\vec{F}_g = M\vec{g}\) dari pusat massa vertikal ke bawah, dan **gaya normal** \(\vec{F}_N\) tegak lurus bidang miring ke atas.`,
+              String.raw`*Catatan Penilaian Rubrik:* gaya gesek statis 2 poin, gaya gravitasi 2 poin, dan gaya normal 1 poin.`
+            ],
+            rubric: [
+              { id: 'u1a1', text: 'Gaya gesek statis f_s di titik kontak ke atas bidang', pts: 2 },
+              { id: 'u1a2', text: 'Gaya gravitasi F_g = Mg vertikal ke bawah', pts: 2 },
+              { id: 'u1a3', text: 'Gaya normal F_N tegak lurus bidang miring', pts: 1 }
+            ]
+          },
+          {
+            lbl: 'b', pts: 7, cpmk: 'CPMK 2',
+            prompt: 'Tentukanlah nilai koefisien gesek statik minimum antara permukaan silinder dan permukaan bidang miring supaya silinder tidak tergelincir.',
+            numCheck: { label: 'μ_s min', target: 0.25, tol: 0.01, unit: '' },
+            steps: [
+              String.raw`Hukum II Newton translasi: \(\sum F = Ma \implies Mg\sin\theta - \mu_s Mg\cos\theta = Ma \implies a = g\sin\theta - \mu_s g\cos\theta \;\text{...(1)}\)`,
+              String.raw`Hukum II Newton rotasi: \(\tau = I\alpha \implies f_s R = \frac{1}{2}MR^2\alpha \implies \alpha = \frac{2f_s}{MR} \;\text{...(2)}\)`,
+              String.raw`Substitusi \(a = \alpha R\) dan (2) ke (1): $$2\mu_s g\cos\theta = g\sin\theta - \mu_s g\cos\theta \implies 3\mu_s\cos\theta = \sin\theta \implies \mu_s = \frac{1}{3}\tan\theta = \frac{1}{3}\left(\frac{3}{4}\right) = \frac{1}{4} = 0{,}25$$`
+            ],
+            rubric: [
+              { id: 'u1b1', text: 'Pers. (1) translasi: a = g sin θ − μ_s g cos θ', pts: 2 },
+              { id: 'u1b2', text: 'Pers. (2) rotasi: α = 2f_s / (MR)', pts: 2 },
+              { id: 'u1b3', text: 'Syarat tanpa slip a = αR & substitusi', pts: 1 },
+              { id: 'u1b4', text: 'Hasil akhir μ_s = ⅓ tan θ = 1/4 = 0,25', pts: 2 }
+            ]
+          },
+          {
+            lbl: 'c', pts: 8, cpmk: 'CPMK 3',
+            prompt: 'Tentukanlah kecepatan silinder pejal saat silinder tepat menyentuh lantai.',
+            numCheck: { label: 'v di lantai', target: 20, tol: 0.1, unit: 'm/s' },
+            steps: [
+              String.raw`Hukum Kekekalan Energi Mekanik: $$EM_1 = EM_2 \implies 0 + 0 + MgH = \frac{1}{2}Mv^2 + \frac{1}{2}I\omega^2 + 0$$`,
+              String.raw`Substitusi \(I = \frac{1}{2}MR^2\) dan \(\omega = v/R\): $$gH = \frac{1}{2}v^2 + \frac{1}{4}v^2 = \frac{3}{4}v^2 \implies v = \sqrt{\frac{4gH}{3}} = \sqrt{\frac{4(10)(30)}{3}} = 20\text{ m/s}$$`
+            ],
+            rubric: [
+              { id: 'u1c1', text: 'Menulis kekekalan energi mekanik: MgH = ½Mv² + ½Iω²', pts: 4 },
+              { id: 'u1c2', text: 'Substitusi I = ½MR², ω = v/R dan memperoleh v = 20 m/s', pts: 4 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'uas2', num: 2, points: 20, topic: 'Week 7 & 8 · Kesetimbangan & Elastisitas',
+        title: 'Kesetimbangan Batang Tak Homogen & Regangan Elastis Tali',
+        statement: String.raw`Sebuah batang tak homogen dengan panjang \(L = 6\text{ m}\) dan massa \(m = 3\text{ kg}\), digantung tidak bergerak pada posisi horizontal oleh dua kabel tak bermassa di kedua ujungnya. Pusat massa batang berada pada jarak \(x = 1{,}5\text{ m}\) dari ujung kiri, dan sudut kemiringan kedua tali terhadap vertikal memenuhi \(\theta + \varphi = 90^\circ\).`,
+        diagram: 'soal2-beam',
+        parts: [
+          {
+            lbl: 'a', pts: 6, cpmk: 'CPMK 1',
+            prompt: 'Tuliskanlah syarat kesetimbangan gaya-gaya pada arah horizontal dan vertikal serta syarat kesetimbangan torsi terhadap ujung kiri batang.',
+            steps: [
+              String.raw`Horizontal: \(\sum F_x = 0 \implies -T_\theta\sin\theta + T_\varphi\sin\varphi = 0 \;\text{...(1)}\)`,
+              String.raw`Vertikal: \(\sum F_y = 0 \implies T_\theta\cos\theta + T_\varphi\cos\varphi - mg = 0 \;\text{...(2)}\)`,
+              String.raw`Torsi terhadap ujung kiri: \(\sum\tau = 0 \implies -xmg + L T_\varphi\cos\varphi = 0 \;\text{...(3)}\)`
+            ],
+            rubric: [
+              { id: 'u2a1', text: 'ΣF_x = 0: −T_θ sin θ + T_φ sin φ = 0', pts: 2 },
+              { id: 'u2a2', text: 'ΣF_y = 0: T_θ cos θ + T_φ cos φ − mg = 0', pts: 2 },
+              { id: 'u2a3', text: 'Στ = 0 (ujung kiri): −xmg + L T_φ cos φ = 0', pts: 2 }
+            ]
+          },
+          {
+            lbl: 'b', pts: 8, cpmk: 'CPMK 3',
+            prompt: String.raw`Hitunglah besar sudut \(\theta\) (dalam derajat).`,
+            numCheck: { label: 'Sudut θ', target: 30, tol: 0.2, unit: '°' },
+            steps: [
+              String.raw`Dari (1): \(T_\theta = \frac{\sin\varphi}{\sin\theta}T_\varphi\). Substitusi ke (2): \(T_\varphi = \frac{mg}{(\sin\varphi/\tan\theta) + \cos\varphi}\).`,
+              String.raw`Substitusi \(T_\varphi\) ke (3): \(x = \frac{\cos\varphi}{(\sin\varphi/\tan\theta) + \cos\varphi}L\).`,
+              String.raw`Karena \(\theta + \varphi = 90^\circ\), maka \(\cos\varphi = \sin\theta\) dan \(\sin\varphi = \cos\theta\), menghasilkan: $$x = L\sin^2\theta \implies \sin^2\theta = \frac{x}{L} = \frac{1{,}5}{6} = \frac{1}{4} \implies \sin\theta = \frac{1}{2} \implies \theta = 30^\circ$$`
+            ],
+            rubric: [
+              { id: 'u2b1', text: 'Eliminasi T_θ dan T_φ ke dalam Pers. (3) untuk x(θ, φ, L)', pts: 4 },
+              { id: 'u2b2', text: 'Gunakan θ + φ = 90° ⇒ sin²θ = 1/4 ⇒ θ = 30°', pts: 4 }
+            ]
+          },
+          {
+            lbl: 'c', pts: 6, cpmk: 'CPMK 2',
+            prompt: String.raw`Kasus lain: seutas tali silinder (\(r = 2\times 10^{-3}\text{ m}\), \(l_0 = 1\text{ m}\), \(Y = 7\times 10^{10}\text{ N/m}^2\)) menggantung beban \(700\text{ N}\). Tentukanlah perubahan panjang \(\Delta l\) tali (nyatakan dalam \(\pi\)).`,
+            numCheck: { label: 'Δl (mm)', target: 0.796, tol: 0.03, unit: 'mm (≈10/4π)' },
+            steps: [
+              String.raw`Berdasarkan Hukum Hooke: $$\Delta l = \frac{F l_0}{A Y} = \frac{(700\text{ N})(1\text{ m})}{\pi(2\times 10^{-3}\text{ m})^2 (7\times 10^{10}\text{ N/m}^2)} = \frac{1}{4\pi}\times 10^{-2}\text{ m} = \frac{0{,}25}{\pi}\times 10^{-2}\text{ m} \approx 0{,}796\text{ mm}$$`
+            ],
+            rubric: [
+              { id: 'u2c1', text: 'Menulis rumus Hooke Δl = F l_0 / (A Y) dengan A = πr²', pts: 3 },
+              { id: 'u2c2', text: 'Substitusi tepat dan hasil akhir Δl = (1/4π) × 10⁻² m', pts: 3 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'uas3', num: 3, points: 20, topic: 'Week 11 · Fluida Statis & Archimedes',
+        title: 'Penimbangan Silinder Padat & Gaya Tekan Air pada Alas',
+        statement: String.raw`Sebuah benda padat silinder memiliki luas tutup \(A = 10\text{ cm}^2\), tinggi \(H = 10\text{ cm}\), dan rapat massa \(\rho_s = 8000\text{ kg/m}^3\). Benda ditimbang (i) sepenuhnya di udara, (ii) setengahnya di dalam air, dan (iii) sepenuhnya di dalam air. Diketahui \(1\text{ atm} \approx 10^5\text{ Pa}\) dan \(\rho_{\text{air}} = 1000\text{ kg/m}^3\).`,
+        diagram: 'soal3-fluid',
+        parts: [
+          {
+            lbl: 'a', pts: 6, cpmk: 'CPMK 1',
+            prompt: 'Tentukan berat silinder di udara (dalam N). Abaikan rapat massa udara.',
+            numCheck: { label: 'W udara', target: 8, tol: 0.05, unit: 'N' },
+            steps: [
+              String.raw`$$W = mg = \rho_s V g = (8000\text{ kg/m}^3)(10\times 10\times 10^{-6}\text{ m}^3)(10\text{ m/s}^2) = 8\text{ N}$$`
+            ],
+            rubric: [
+              { id: 'u3a1', text: 'Rumus bobot silinder W = mg = ρ_s V g', pts: 3 },
+              { id: 'u3a2', text: 'Konversi satuan tepat dan hasil akhir W = 8 N', pts: 3 }
+            ]
+          },
+          {
+            lbl: 'b', pts: 8, cpmk: 'CPMK 3',
+            prompt: 'Tentukan berat silinder (dalam N) saat setengahnya di dalam air dan gaya tekan air pada alas silinder.',
+            numCheck: { label: 'F alas (absolut)', target: 100.5, tol: 0.2, unit: 'N' },
+            steps: [
+              String.raw`Gaya Archimedes (50% volume tercelup): \(F_a = \rho_{\text{air}}(0{,}5V)g = 1000 \times 0{,}5 \times 10^{-4} \times 10 = 0{,}5\text{ N} \implies T = W - F_a = 8 - 0{,}5 = 7{,}5\text{ N}\).`,
+              String.raw`Tekanan absolut alas (\(h = 0{,}5H = 5\text{ cm}\)): \(P = P_0 + \rho_{\text{air}}gh = 10^5 + 500 = 100\,500\text{ Pa}\).`,
+              String.raw`Gaya tekan air pada alas: $$F = P A = (10^5 + 1000\times 10\times 5\times 10^{-2})(10\times 10^{-4}) = 100{,}5\text{ N}$$`
+            ],
+            rubric: [
+              { id: 'u3b1', text: 'Gaya apung F_a = 0,5 N dan berat timbangan T = 7,5 N', pts: 4 },
+              { id: 'u3b2', text: 'Tekanan absolut P = P_0 + ρgh dan gaya tekan F = PA = 100,5 N', pts: 4 }
+            ]
+          },
+          {
+            lbl: 'c', pts: 6, cpmk: 'CPMK 2',
+            prompt: 'Tentukan berat silinder (dalam N) yang sepenuhnya di dalam air.',
+            numCheck: { label: 'T penuh', target: 7, tol: 0.05, unit: 'N' },
+            steps: [
+              String.raw`**Cara 1:** \(F_a' = \rho_{\text{air}} V g = 1000 \times 10^{-4} \times 10 = 1\text{ N} \implies T = W - F_a' = 8 - 1 = 7\text{ N}\).`,
+              String.raw`**Cara 2:** Karena tercelup 2× lebih banyak dari bagian (b), \(F_a' = 2F_a = 1\text{ N} \implies T = 8 - 1 = 7\text{ N}\).`
+            ],
+            rubric: [
+              { id: 'u3c1', text: 'Gaya apung penuh F_a′ = 1 N dan berat timbangan T = 7 N', pts: 6 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'uas4', num: 4, points: 20, topic: 'Week 9 · Osilasi Harmonik Sederhana',
+        title: 'Osilasi Sistem Balok–Pegas Horizontal & Partisi Energi',
+        statement: String.raw`Sebuah balok bermassa \(0{,}5\text{ kg}\) di lantai licin terhubung horizontal dengan pegas \(k = 50\text{ N/m}\). Pada \(t = 0\), benda bergerak dengan laju maksimum \(1\text{ m/s}\) ke arah \(x\)-negatif. Simpangan memenuhi \(x(t) = x_m\cos(\omega t + \varphi_0)\).`,
+        diagram: 'soal4-shm',
+        parts: [
+          {
+            lbl: 'a', pts: 6, cpmk: 'CPMK 1',
+            prompt: String.raw`Tentukanlah frekuensi sudut \(\omega\), amplitudo osilasi \(x_m\), dan tetapan fasa \(\varphi_0\).`,
+            numCheck: { label: 'ω', target: 10, tol: 0.05, unit: 'rad/s' },
+            steps: [
+              String.raw`\(\omega = \sqrt{\frac{k}{m}} = \sqrt{\frac{50}{0{,}5}} = 10\text{ rad/s}\); \(\quad x_m = \frac{v_{\max}}{\omega} = \frac{1}{10} = 0{,}1\text{ m}\).`,
+              String.raw`Karena \(v(t) = -\omega x_m\sin(\omega t + \varphi_0)\) dan \(v(0) = -1\text{ m/s}\), maka \(\sin\varphi_0 = 1 \implies \varphi_0 = \frac{\pi}{2}\text{ rad}\).`
+            ],
+            rubric: [
+              { id: 'u4a1', text: 'Frekuensi sudut ω = √(k/m) = 10 rad/s', pts: 2 },
+              { id: 'u4a2', text: 'Amplitudo x_m = v_max/ω = 0,1 m', pts: 2 },
+              { id: 'u4a3', text: 'Tetapan fasa φ_0 = π/2 rad', pts: 2 }
+            ]
+          },
+          {
+            lbl: 'b', pts: 6, cpmk: 'CPMK 2',
+            prompt: String.raw`Kapankah simpangan balok mencapai \(x = 0{,}1\text{ m}\) untuk pertama kalinya? Nyatakan jawaban dalam \(\pi\).`,
+            numCheck: { label: 't (s)', target: 0.471, tol: 0.015, unit: 's (=3π/20)' },
+            steps: [
+              String.raw`Fungsi posisi: \(x(t) = 0{,}1\cos\!\left(10t + \frac{\pi}{2}\right)\).`,
+              String.raw`Pada \(x = 0{,}1\text{ m}\): \(\cos\!\left(10t + \frac{\pi}{2}\right) = 1 = \cos(2\pi) \implies 10t + \frac{\pi}{2} = 2\pi \implies t = \frac{3\pi}{20}\text{ s} \approx 0{,}471\text{ s}\).`
+            ],
+            rubric: [
+              { id: 'u4b1', text: 'Menulis fungsi posisi x(t) = 0,1 cos(10t + π/2)', pts: 3 },
+              { id: 'u4b2', text: 'Menyelesaikan 10t + π/2 = 2π ⇒ t = 3π/20 s', pts: 3 }
+            ]
+          },
+          {
+            lbl: 'c', pts: 8, cpmk: 'CPMK 3',
+            prompt: 'Tentukanlah besar kecepatan balok ketika energi potensialnya delapan kali energi kinetiknya (U = 8K).',
+            numCheck: { label: 'v', target: 0.333, tol: 0.015, unit: 'm/s (=1/3)' },
+            steps: [
+              String.raw`Energi mekanik total: \(E = \frac{1}{2}kx_m^2\). Saat \(U = 8K\): $$E = U + K = 9K = 9\left(\frac{1}{2}mv^2\right) = \frac{1}{2}kx_m^2 \implies v = \frac{x_m}{3}\sqrt{\frac{k}{m}} = \frac{0{,}1}{3}(10) = \frac{1}{3}\text{ m/s} \approx 0{,}33\text{ m/s}$$`
+            ],
+            rubric: [
+              { id: 'u4c1', text: 'Menulis energi mekanik sistem E = ½ k x_m²', pts: 2 },
+              { id: 'u4c2', text: 'Substitusi U = 8K ⇒ 9(½mv²) = ½ k x_m²', pts: 4 },
+              { id: 'u4c3', text: 'Hasil akhir v = 1/3 m/s ≈ 0,33 m/s', pts: 2 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'uas5', num: 5, points: 20, topic: 'Week 10 · Superposisi & Gelombang Berdiri',
+        title: 'Superposisi Dua Gelombang Transversal & Kurva Simpangan',
+        statement: String.raw`Dua gelombang transversal bergerak pada medium yang sama: \(y_1(x,t) = 3\sin\!\left(\frac{\pi}{2}x + 50\pi t\right)\) dan \(y_2(x,t) = 3\sin\!\left(\frac{\pi}{2}x - 50\pi t\right)\) dengan \(y_1, y_2, x\) dalam meter dan \(t\) dalam sekon.`,
+        parts: [
+          {
+            lbl: 'a', pts: 7, cpmk: 'CPMK 1',
+            prompt: 'Tentukanlah amplitudo hasil superposisi kedua gelombang tersebut.',
+            numCheck: { label: 'A_maks (perut)', target: 6, tol: 0.05, unit: 'm' },
+            steps: [
+              String.raw`Superposisi (\(\sin a + \sin b = 2\sin\frac{a+b}{2}\cos\frac{a-b}{2}\)): $$y_{\text{tot}}(x,t) = 3\sin(0{,}5\pi x + 50\pi t) + 3\sin(0{,}5\pi x - 50\pi t) = 6\sin(0{,}5\pi x)\cos(50\pi t)$$`,
+              String.raw`Gelombang berdiri dengan amplitudo bergantung posisi: \(A(x) = 6\sin(0{,}5\pi x)\text{ m}\).`
+            ],
+            rubric: [
+              { id: 'u5a1', text: 'Menurunkan y_tot(x,t) = 6 sin(0,5πx) cos(50πt)', pts: 4 },
+              { id: 'u5a2', text: 'Mengidentifikasi amplitudo bergantung posisi A = 6 sin(0,5πx) m', pts: 3 }
+            ]
+          },
+          {
+            lbl: 'b', pts: 7, cpmk: 'CPMK 2',
+            prompt: String.raw`Tentukanlah 3 posisi antinode (perut) hasil superposisi yang terdekat dengan \(x = 0\) untuk \(x > 0\).`,
+            numCheck: { label: 'x_3', target: 5, tol: 0.05, unit: 'm' },
+            steps: [
+              String.raw`Syarat antinode: \(\sin(0{,}5\pi x) = \pm 1 \implies 0{,}5\pi x = n\frac{\pi}{2}\) (\(n = 1, 3, 5, \dots\)) atau \((n+\frac{1}{2})\pi \implies x = 2n+1\).`,
+              String.raw`Tiga posisi antinode terdekat: \(x_1 = 1\text{ m}\), \(x_2 = 3\text{ m}\), dan \(x_3 = 5\text{ m}\).`
+            ],
+            rubric: [
+              { id: 'u5b1', text: 'Syarat antinode sin(0,5πx) = ±1 ⇒ x = 2n+1 (n=0,1,2...)', pts: 3 },
+              { id: 'u5b2', text: 'Menyebutkan tepat x₁ = 1 m, x₂ = 3 m, x₃ = 5 m', pts: 4 }
+            ]
+          },
+          {
+            lbl: 'c', pts: 6, cpmk: 'CPMK 3',
+            prompt: String.raw`Gambarkanlah kurva perpindahan \(y(x)\) pada \(t = 20{,}0\text{ ms}\) dan \(t = 30{,}0\text{ ms}\) (minimal 1 panjang gelombang).`,
+            solDiagram: 'soal5-waves',
+            steps: [
+              String.raw`Pada \(t = 20{,}0\text{ ms}\): \(\cos(50\pi\times 0{,}02) = \cos(\pi) = -1 \implies y_{\text{tot}}(x) = -6\sin(0{,}5\pi x)\) (\(\lambda = 4\text{ m}\)).`,
+              String.raw`Pada \(t = 30{,}0\text{ ms}\): \(\cos(50\pi\times 0{,}03) = \cos(1{,}5\pi) = 0 \implies y_{\text{tot}}(x) = 0\) (garis mendatar).`
+            ],
+            rubric: [
+              { id: 'u5c1', text: 'Evaluasi & sketsa kurva t = 20 ms: y(x) = −6 sin(0,5πx)', pts: 3 },
+              { id: 'u5c2', text: 'Evaluasi & sketsa kurva t = 30 ms: garis mendatar y = 0', pts: 3 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // SET B: 7 Supplemental High-Yield Drills covering Weeks 5, 6, 9, 10, 11
+    const SET_B = [
+      {
+        id: 'dr1', num: 1, points: 15, topic: 'Week 5 · Tumbukan Lenting 1D',
+        title: 'Tumbukan Lenting Sempurna pada Target Diam',
+        prompt: String.raw`Balok \(m_1 = 2\text{ kg}\) bergerak ke arah \(+x\) dengan \(v_{1x,i} = 6\text{ m/s}\) menumbuk **lenting sempurna** balok diam \(m_2 = 4\text{ kg}\) di lantai licin. Berapakah komponen kecepatan akhir \(v_{1x,f}\) balok pertama (sertakan tanda minus jika memantul ke kiri)?`,
+        type: 'short', target: -2, tol: 0.05, unit: 'm/s', displayAns: '−2 m/s (memantul ke kiri)',
+        steps: [
+          String.raw`Gunakan rumus slide Week 5 (target diam, \(v_{2x,i} = 0\)): $$v_{1x,f} = \frac{m_1 - m_2}{m_1 + m_2}v_{1x,i} = \frac{2 - 4}{2 + 4}(6) = -\frac{2}{6}(6) = -2\text{ m/s}$$`,
+          String.raw`Sebagai verifikasi tambahan: \(v_{2x,f} = \frac{2m_1}{m_1+m_2}v_{1x,i} = \frac{4}{6}(6) = +4\text{ m/s}\), dan kecepatan relatif berbalik: \(v_{2x,f}-v_{1x,f} = 4-(-2) = 6 = v_{1x,i}-0\).`
+        ]
+      },
+      {
+        id: 'dr2', num: 2, points: 15, topic: 'Week 5 · Sistem Massa Variabel (Roket)',
+        title: 'Fraksi Propelan Persamaan Roket Tsiolkovsky',
+        prompt: String.raw`Sebuah roket kimia dengan laju gas buang konstan \(v_e = 3000\text{ m/s}\) meluncur dari diam di ruang bebas gaya hingga mencapai pertambahan kecepatan \(\Delta v = 3000\ln(2)\text{ m/s}\). Berapakah persentase massa awal yang terbakar menjadi propelan \(\frac{m_p}{m_0}\times 100\%\)?`,
+        type: 'short', target: 50, tol: 0.5, unit: '%', displayAns: '50% (m = 0,5 m₀)',
+        steps: [
+          String.raw`Dari persamaan roket Week 5 (Slide 67): $$m(t) = m_0 e^{-\Delta v/v_e} = m_0 e^{-\ln(2)} = \frac{1}{2}m_0$$`,
+          String.raw`Massa propelan terbakar: \(m_p = m_0 - m(t) = 0{,}5\,m_0 \implies 50\%\).`
+        ]
+      },
+      {
+        id: 'dr3', num: 3, points: 15, topic: 'Week 6 · Teorema Sumbu Sejajar',
+        title: 'Momen Inersia & Energi Kinetik Batang Poros Bergeser',
+        prompt: String.raw`Sebuah batang tipis homogen bermassa \(M = 3\text{ kg}\) dan panjang \(L = 2\text{ m}\) (\(I_{\text{com}} = \frac{1}{12}ML^2\)) diputar terhadap sumbu tegak lurus batang pada jarak \(l = 0{,}5\text{ m}\) dari pusat massanya dengan kelajuan sudut \(\omega = 4\text{ rad/s}\). Berapakah energi kinetik rotasi \(K\) batang tersebut?`,
+        type: 'short', target: 14, tol: 0.1, unit: 'J', displayAns: '14 J (I = 1,75 kg·m²)',
+        steps: [
+          String.raw`Hitung \(I_{\text{com}} = \frac{1}{12}(3)(2)^2 = 1{,}0\text{ kg}\cdot\text{m}^2\).`,
+          String.raw`Geser dengan Teorema Sumbu Sejajar (Slide 42): \(I = I_{\text{com}} + l^2 M = 1{,}0 + (0{,}5)^2(3) = 1{,}75\text{ kg}\cdot\text{m}^2\).`,
+          String.raw`Energi kinetik rotasi: \(K = \frac{1}{2}I\omega^2 = \frac{1}{2}(1{,}75)(4)^2 = 14\text{ J}\).`
+        ]
+      },
+      {
+        id: 'dr4', num: 4, points: 15, topic: 'Week 9 · Bandul Fisis & Redaman',
+        title: 'Bandul Fisis Batang Homogen (Contoh Slide 29 Week 9)',
+        prompt: String.raw`Sebuah batang homogen tipis panjang \(l_r = 1{,}5\text{ m}\) digantung bebas pada salah satu ujungnya dan berayun sudut kecil (\(g = 10\text{ m/s}^2\)). Menggunakan hasil contoh Slide 29 Week 9, berapakah frekuensi sudut osilasi \(\omega\) batang tersebut?`,
+        type: 'mcq',
+        options: [
+          { key: 'A', text: String.raw`\(\sqrt{10}\text{ rad/s}\)` },
+          { key: 'B', text: String.raw`\(\sqrt{15}\text{ rad/s}\)` },
+          { key: 'C', text: String.raw`\(\sqrt{5}\text{ rad/s}\)` },
+          { key: 'D', text: String.raw`\(\sqrt{20/3}\text{ rad/s}\)` }
+        ],
+        correctOption: 'A',
+        steps: [
+          String.raw`Untuk batang homogen diputar di ujung, \(l = l_r/2\) dan \(I = \frac{1}{3}ml_r^2\).`,
+          String.raw`Maka \(T = 2\pi\sqrt{\frac{2l_r}{3g}} \implies \omega = \sqrt{\frac{3g}{2l_r}} = \sqrt{\frac{3(10)}{2(1{,}5)}} = \sqrt{10}\text{ rad/s}\).`
+        ]
+      },
+      {
+        id: 'dr5', num: 5, points: 10, topic: 'Week 10 · Daya Gelombang Tali',
+        title: 'Laju Rambat & Daya Rata-Rata pada Tali Tegang',
+        prompt: String.raw`Gelombang sinusoidal beramplitudo \(y_m = 0{,}02\text{ m}\) dan \(\omega = 100\text{ rad/s}\) merambat pada tali dengan rapat massa linear \(\mu = 5\times 10^{-3}\text{ kg/m}\) dan tegangan \(F_T = 20\text{ N}\). Hitunglah daya rata-rata \(P_{\text{avg}}\) yang ditransmisikan gelombang (dalam Watt)!`,
+        type: 'short', target: 0.632, tol: 0.02, unit: 'W', displayAns: '0,2√10 ≈ 0,632 W (v = 20√10 m/s)',
+        steps: [
+          String.raw`Laju gelombang tali: \(v = \sqrt{\frac{F_T}{\mu}} = \sqrt{\frac{20}{5\times 10^{-3}}} = \sqrt{4000} = 20\sqrt{10} \approx 63{,}25\text{ m/s}\).`,
+          String.raw`Daya rata-rata (Slide 22 Week 10): $$P_{\text{avg}} = \frac{1}{2}\mu v(\omega y_m)^2 = \frac{1}{2}(5\times 10^{-3})(63{,}25)(100\times 0{,}02)^2 = 0{,}632\text{ W}$$`
+        ]
+      },
+      {
+        id: 'dr6', num: 6, points: 15, topic: 'Week 10 · Efek Doppler',
+        title: 'Pergeseran Frekuensi Sumber Mendekati Pengamat',
+        prompt: String.raw`Sebuah sumber bunyi memancarkan frekuensi \(f_s = 660\text{ Hz}\) sambil bergerak **mendekati** pengamat \(P\) yang diam (\(v_P = 0\)) dengan kelajuan \(v_S = 10\text{ m/s}\). Jika laju bunyi di udara \(v = 340\text{ m/s}\), berapakah frekuensi \(f_P\) yang didengar pengamat?`,
+        type: 'short', target: 680, tol: 0.5, unit: 'Hz', displayAns: '680 Hz',
+        steps: [
+          String.raw`Kasus 3 Efek Doppler (Slide 49 Week 10 — sumber mendekati pengamat memperpendek \(\lambda_P\) sehingga tanda penyebut MINUS): $$f_P = f_s\frac{v}{v - v_S} = 660\frac{340}{340 - 10} = 660\frac{340}{330} = 680\text{ Hz}$$`
+        ]
+      },
+      {
+        id: 'dr7', num: 7, points: 15, topic: 'Week 11 · Hidrostatika Bendungan (Dam)',
+        title: 'Gaya Horizontal & Lengan Efektif Bendungan (Slide 33–36 Week 11)',
+        prompt: String.raw`Sebuah dinding bendungan tegak selebar \(W = 10\text{ m}\) menahan air (\(\rho = 1000\text{ kg/m}^3, g = 10\text{ m/s}^2\)) sedalam \(D = 6\text{ m}\). Berapakah besar gaya horizontal total \(F_h\) akibat tekanan gauge air (dalam satuan MN) dan berapakah tinggi titik kerja gaya efektif \(r_{\text{eff}}\) di atas dasar \(O\)?`,
+        type: 'mcq',
+        options: [
+          { key: 'A', text: String.raw`\(F_h = 1{,}8\text{ MN},\; r_{\text{eff}} = 2\text{ m}\)` },
+          { key: 'B', text: String.raw`\(F_h = 3{,}6\text{ MN},\; r_{\text{eff}} = 3\text{ m}\)` },
+          { key: 'C', text: String.raw`\(F_h = 1{,}8\text{ MN},\; r_{\text{eff}} = 4\text{ m}\)` },
+          { key: 'D', text: String.raw`\(F_h = 0{,}9\text{ MN},\; r_{\text{eff}} = 2\text{ m}\)` }
+        ],
+        correctOption: 'A',
+        steps: [
+          String.raw`Gaya horizontal bendungan (Slide 34): $$F_h = \frac{1}{2}\rho g W D^2 = \frac{1}{2}(1000)(10)(10)(6^2) = 1{,}8\times 10^6\text{ N} = 1{,}8\text{ MN}$$`,
+          String.raw`Lengan momen efektif di atas dasar \(O\) (Slide 36): \(r_{\text{eff}} = \frac{\tau_h}{F_h} = \frac{1}{3}D = \frac{1}{3}(6) = 2\text{ m}\).`
+        ]
+      }
+    ];
+
+    const TOTAL_SEC = 120 * 60;
+    let timerInterval = null;
+
+    let state = {
+      activeSet: SafeStore.get('physcore_w2_set', 'A'),
+      mode: SafeStore.get('physcore_w2_mode', 'study'), // 'exam' | 'study'
+      idx: 0,
+      secondsLeft: TOTAL_SEC,
+      timerRunning: false,
+      rubrics: SafeStore.get('physcore_w2_rubrics', {}),
+      numInputs: SafeStore.get('physcore_w2_num', {}),
+      drillAns: SafeStore.get('physcore_w2_drill', {}),
+      drillChecked: {},
+      partRevealed: {},
+      scratch: SafeStore.get('physcore_w2_scratch', ''),
+      theme: SafeStore.get('physcore_theme_shared', 'dark'),
+      showScore: false
+    };
+
+    function renderMathSafe(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false,
+          strict: false
+        });
+      }
+    }
+
+    function fmtBold(t) {
+      return t
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/\*([^*]+?)\*/g, '<em class="italic">$1</em>');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function formatClock(sec) {
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatClock(state.secondsLeft);
+      document.getElementById('btn-timer-toggle').textContent = state.timerRunning ? 'Jeda' : 'Mulai';
+    }
+
+    function evalDrill(q, val) {
+      if (!val || !String(val).trim()) return false;
+      if (q.type === 'mcq') return val === q.correctOption;
+      const n = parseFloat(String(val).replace(',', '.').trim());
+      return !Number.isNaN(n) && Math.abs(n - q.target) <= q.tol;
+    }
+
+    function computeCurrentSetScore() {
+      if (state.activeSet === 'A') {
+        let earned = 0, max = 0;
+        const rows = SET_A.map(p => {
+          let pe = 0;
+          p.parts.forEach(pt => pt.rubric.forEach(r => { if (state.rubrics[r.id]) pe += r.pts; }));
+          earned += pe; max += p.points;
+          return { label: `Soal ${p.num}: ${p.title}`, topic: p.topic, earned: pe, max: p.points };
+        });
+        return { earned, max, rows };
+      } else {
+        let earned = 0, max = 0;
+        const rows = SET_B.map(q => {
+          const ok = evalDrill(q, state.drillAns[q.id]);
+          const pe = ok ? q.points : 0;
+          earned += pe; max += q.points;
+          return { label: `Drill ${q.num}: ${q.title}`, topic: q.topic, earned: pe, max: q.points };
+        });
+        return { earned, max, rows };
+      }
+    }
+
+    function getITBGrade(pct) {
+      if (pct >= 80) return { g: 'A', c: 'text-emerald-500', msg: 'Siap Total UAS FI-1101!' };
+      if (pct >= 73) return { g: 'AB', c: 'text-cyan-500', msg: 'Sangat Baik' };
+      if (pct >= 65) return { g: 'B', c: 'text-indigo-500', msg: 'Baik — Rapikan Detail Rubrik' };
+      if (pct >= 57) return { g: 'BC', c: 'text-amber-500', msg: 'Cukup — Perbanyak Latihan' };
+      if (pct >= 50) return { g: 'C', c: 'text-amber-600', msg: 'Lulus Batas' };
+      return { g: 'D/E', c: 'text-rose-500', msg: 'Wajib Review Modul & Solusi' };
+    }
+
+    function renderSwitchers() {
+      const btnA = document.getElementById('btn-set-a');
+      const btnB = document.getElementById('btn-set-b');
+      btnA.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${state.activeSet === 'A' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+      btnB.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${state.activeSet === 'B' ? 'bg-cyan-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+
+      const btnExam = document.getElementById('btn-mode-exam');
+      const btnStudy = document.getElementById('btn-mode-study');
+      btnExam.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${state.mode === 'exam' ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-cyan-300 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`;
+      btnStudy.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${state.mode === 'study' ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`;
+    }
+
+    function renderNavigator() {
+      const list = state.activeSet === 'A' ? SET_A : SET_B;
+      const score = computeCurrentSetScore();
+      document.getElementById('live-score-pill').textContent = `${score.earned}/${score.max} pt`;
+      const nav = document.getElementById('question-nav');
+
+      nav.innerHTML = list.map((item, i) => {
+        const active = i === state.idx;
+        let done = false;
+        if (state.activeSet === 'A') {
+          done = item.parts.some(pt => pt.rubric.some(r => state.rubrics[r.id]));
+        } else {
+          done = !!(state.drillAns[item.id] && String(state.drillAns[item.id]).trim());
+        }
+        return `<button type="button" data-idx="${i}" class="h-9 rounded-xl font-mono text-xs font-bold border transition-all ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+            : done
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+              : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-cyan-500/50'
+        }">${item.num}</button>`;
+      }).join('');
+
+      nav.querySelectorAll('button[data-idx]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.idx = parseInt(b.dataset.idx, 10);
+          state.showScore = false;
+          renderAll();
+        });
+      });
+
+      document.getElementById('stepper-label').textContent = `${state.idx + 1} / ${list.length}`;
+      document.getElementById('btn-prev').disabled = state.idx === 0;
+      document.getElementById('btn-next').disabled = state.idx >= list.length - 1;
+    }
+
+    function renderProblem() {
+      const container = document.getElementById('problem-container');
+      const scorePanel = document.getElementById('score-panel');
+      const wsGrid = document.getElementById('workspace-grid');
+
+      if (state.showScore) {
+        const s = computeCurrentSetScore();
+        const pct = s.max > 0 ? Math.round((s.earned / s.max) * 100) : 0;
+        const gr = getITBGrade(pct);
+        wsGrid.classList.add('hidden');
+        scorePanel.classList.remove('hidden');
+        scorePanel.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <div class="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">Evaluasi Simulasi Selesai</div>
+              <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">${state.activeSet === 'A' ? 'Set A: Latihan Ujian 2 FI-1101 (Rubrik CPMK)' : 'Set B: 7 Soal Drill Tambahan'}</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Waktu terpakai: ${formatClock(TOTAL_SEC - state.secondsLeft)}</p>
+            </div>
+            <div class="flex items-center gap-4 px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-center">
+                <div class="text-3xl font-black font-mono ${gr.c}">${gr.g}</div>
+                <div class="text-[10px] font-mono uppercase text-slate-500">Indeks ITB</div>
+              </div>
+              <div class="h-10 w-px bg-slate-300 dark:bg-slate-700"></div>
+              <div>
+                <div class="text-xl font-extrabold font-mono text-slate-900 dark:text-white">${s.earned} / ${s.max} pt</div>
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">${pct}% · ${gr.msg}</div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${s.rows.map(r => {
+              const rp = r.max > 0 ? Math.round((r.earned / r.max) * 100) : 0;
+              return `<div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div class="flex justify-between gap-2 text-xs font-bold">
+                  <span class="truncate text-slate-800 dark:text-slate-100">${r.label}</span>
+                  <span class="font-mono shrink-0 ${rp >= 70 ? 'text-emerald-500' : 'text-rose-500'}">${r.earned}/${r.max} pt</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full ${rp >= 70 ? 'bg-emerald-500' : 'bg-rose-500'}" style="width:${rp}%"></div></div>
+                <div class="text-[11px] text-slate-500">${r.topic}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="btn-back-review" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Kembali Tinjau Soal &amp; Rubrik</button>
+          </div>
+        `;
+        document.getElementById('btn-back-review').addEventListener('click', () => {
+          state.showScore = false;
+          state.mode = 'study';
+          renderAll();
+        });
+        return;
+      }
+
+      wsGrid.classList.remove('hidden');
+      scorePanel.classList.add('hidden');
+
+      if (state.activeSet === 'A') {
+        const p = SET_A[state.idx];
+        let pEarned = 0;
+        p.parts.forEach(pt => pt.rubric.forEach(r => { if (state.rubrics[r.id]) pEarned += r.pts; }));
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white">SOAL ${p.num}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">${p.topic}</span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">${p.title}</h2>
+            </div>
+            <span class="px-3 py-1 rounded-xl text-xs font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              Skor Rubrik: ${pEarned}/${p.points} pt
+            </span>
+          </div>
+
+          <div class="text-sm leading-relaxed text-slate-800 dark:text-slate-200">${fmtBold(p.statement)}</div>
+          ${p.diagram ? getDiagramSVG(p.diagram) : ''}
+
+          <div class="space-y-4">
+            ${p.parts.map(pt => {
+              const partKey = `${p.id}_${pt.lbl}`;
+              const revealed = state.mode === 'study' || !!state.partRevealed[partKey];
+              const userNum = state.numInputs[partKey] || '';
+              let numBadge = '';
+              if (pt.numCheck && userNum.trim()) {
+                const parsed = parseFloat(userNum.replace(',', '.').trim());
+                const ok = !Number.isNaN(parsed) && Math.abs(parsed - pt.numCheck.target) <= pt.numCheck.tol;
+                numBadge = ok
+                  ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✓ Tepat!</span>'
+                  : '<span class="text-xs font-bold text-rose-500">✕ Cek lagi</span>';
+              }
+              return `
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5 text-sm text-slate-900 dark:text-slate-100">
+                      <span class="w-6 h-6 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${pt.lbl})</span>
+                      <span>${pt.prompt}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${pt.cpmk}</span>
+                      <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">${pt.pts} pt</span>
+                    </div>
+                  </div>
+
+                  ${pt.numCheck ? `
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Cek Cepat (${pt.numCheck.label}):</label>
+                      <input type="text" inputmode="decimal" data-num="${partKey}" value="${userNum}" placeholder="Ketik angka..." class="w-36 px-2.5 py-1 rounded-lg font-mono text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+                      <span class="text-xs font-mono text-slate-500">${pt.numCheck.unit}</span>
+                      ${numBadge}
+                    </div>
+                  ` : ''}
+
+                  ${state.mode === 'exam' ? `
+                    <button type="button" data-reveal="${partKey}" class="text-xs font-bold text-indigo-600 dark:text-cyan-400 hover:underline">
+                      ${revealed ? '▲ Sembunyikan Pembahasan & Rubrik' : '▼ Buka Solusi & Rubrik Bagian (' + pt.lbl + ')'}
+                    </button>
+                  ` : ''}
+
+                  ${revealed ? `
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                      ${pt.solDiagram ? getDiagramSVG(pt.solDiagram) : ''}
+                      <div class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                        ${pt.steps.map(st => `<div>${fmtBold(st)}</div>`).join('')}
+                      </div>
+                      <div class="space-y-1.5 pt-1">
+                        <div class="text-[11px] font-mono font-bold uppercase text-slate-500 dark:text-slate-400">Checklist Rubrik CPMK (Centang yang benar):</div>
+                        ${pt.rubric.map(r => {
+                          const ck = !!state.rubrics[r.id];
+                          return `<button type="button" data-rubric="${r.id}" class="w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-lg text-xs border transition-colors ${
+                            ck
+                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-900 dark:text-emerald-200'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50'
+                          }">
+                            <span class="flex items-center gap-2"><span class="w-4 h-4 rounded flex items-center justify-center shrink-0 ${ck ? 'bg-emerald-500 text-white' : 'border border-slate-400'}">${ck ? '✓' : ''}</span><span>${r.text}</span></span>
+                            <span class="font-mono font-bold shrink-0">+${r.pts} pt</span>
+                          </button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        container.querySelectorAll('input[data-num]').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            state.numInputs[e.target.dataset.num] = e.target.value;
+            SafeStore.set('physcore_w2_num', state.numInputs);
+          });
+          inp.addEventListener('change', () => renderProblem());
+        });
+        container.querySelectorAll('button[data-reveal]').forEach(b => {
+          b.addEventListener('click', () => {
+            const k = b.dataset.reveal;
+            state.partRevealed[k] = !state.partRevealed[k];
+            renderProblem();
+          });
+        });
+        container.querySelectorAll('button[data-rubric]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.rubric;
+            state.rubrics[id] = !state.rubrics[id];
+            SafeStore.set('physcore_w2_rubrics', state.rubrics);
+            renderAll();
+          });
+        });
+      } else {
+        // SET B: Supplemental High-Yield Drills
+        const q = SET_B[state.idx];
+        const val = state.drillAns[q.id] || '';
+        const showFb = state.mode === 'study' || !!state.drillChecked[q.id];
+        const ok = evalDrill(q, val);
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-cyan-600 text-white">DRILL ${q.num}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${q.topic}</span>
+                <span class="text-xs font-mono text-slate-500">${q.points} pt</span>
+              </div>
+              <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">${q.title}</h2>
+            </div>
+          </div>
+
+          <div class="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100">${fmtBold(q.prompt)}</div>
+
+          ${q.type === 'mcq' ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.options.map(opt => {
+                const sel = val === opt.key;
+                let cls = 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-cyan-500/50';
+                if (showFb && opt.key === q.correctOption) cls = 'bg-emerald-500/15 border-emerald-500';
+                else if (showFb && sel && opt.key !== q.correctOption) cls = 'bg-rose-500/15 border-rose-500';
+                else if (sel) cls = 'bg-indigo-500/15 border-indigo-500';
+                return `<button type="button" data-opt="${opt.key}" class="flex items-center gap-2.5 p-3 rounded-xl border text-left text-sm transition-colors ${cls}">
+                  <span class="w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800'}">${opt.key}</span>
+                  <span>${opt.text}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="drill-short-input" type="text" inputmode="decimal" value="${val}" placeholder="Masukkan angka..." class="w-48 px-3.5 py-2 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <span class="font-mono text-sm font-bold text-slate-500">${q.unit}</span>
+              <button id="btn-check-drill" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white">Periksa Jawaban</button>
+            </div>
+          `}
+
+          ${q.type === 'mcq' && !showFb ? `<button id="btn-check-drill" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white">Periksa Jawaban</button>` : ''}
+
+          ${showFb ? `
+            <div class="rounded-xl p-4 border space-y-2 ${ok ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-amber-500/10 border-amber-500/40'}">
+              <div class="text-xs sm:text-sm font-bold ${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
+                ${ok ? `✓ Jawaban Tepat! (+${q.points} pt)` : `Kunci Jawaban: ${q.type === 'mcq' ? 'Opsi ' + q.correctOption : q.displayAns}`}
+              </div>
+              <div class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                ${q.steps.map(st => `<div>${fmtBold(st)}</div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        container.querySelectorAll('button[data-opt]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.drillAns[q.id] = b.dataset.opt;
+            SafeStore.set('physcore_w2_drill', state.drillAns);
+            renderAll();
+          });
+        });
+        const inp = document.getElementById('drill-short-input');
+        if (inp) {
+          inp.addEventListener('input', e => {
+            state.drillAns[q.id] = e.target.value;
+            SafeStore.set('physcore_w2_drill', state.drillAns);
+          });
+        }
+        const chkBtn = document.getElementById('btn-check-drill');
+        if (chkBtn) {
+          chkBtn.addEventListener('click', () => {
+            state.drillChecked[q.id] = true;
+            renderAll();
+          });
+        }
+      }
+
+      renderMathSafe(container);
+    }
+
+    function renderAll() {
+      applyTheme();
+      updateTimerUI();
+      renderSwitchers();
+      renderNavigator();
+      renderProblem();
+    }
+
+    // Event bindings
+    document.getElementById('btn-set-a').addEventListener('click', () => {
+      state.activeSet = 'A'; state.idx = 0; state.showScore = false;
+      SafeStore.set('physcore_w2_set', 'A'); renderAll();
+    });
+    document.getElementById('btn-set-b').addEventListener('click', () => {
+      state.activeSet = 'B'; state.idx = 0; state.showScore = false;
+      SafeStore.set('physcore_w2_set', 'B'); renderAll();
+    });
+    document.getElementById('btn-mode-exam').addEventListener('click', () => {
+      state.mode = 'exam'; state.partRevealed = {}; state.drillChecked = {};
+      SafeStore.set('physcore_w2_mode', 'exam'); renderAll();
+    });
+    document.getElementById('btn-mode-study').addEventListener('click', () => {
+      state.mode = 'study'; SafeStore.set('physcore_w2_mode', 'study'); renderAll();
+    });
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.idx > 0) { state.idx--; renderAll(); }
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const len = state.activeSet === 'A' ? SET_A.length : SET_B.length;
+      if (state.idx < len - 1) { state.idx++; renderAll(); }
+    });
+    document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+      state.timerRunning = !state.timerRunning;
+      if (state.timerRunning) {
+        timerInterval = window.setInterval(() => {
+          if (state.secondsLeft > 0) { state.secondsLeft--; updateTimerUI(); }
+          else { state.timerRunning = false; window.clearInterval(timerInterval); updateTimerUI(); }
+        }, 1000);
+      } else {
+        window.clearInterval(timerInterval);
+      }
+      updateTimerUI();
+    });
+    document.getElementById('btn-timer-reset').addEventListener('click', () => {
+      state.timerRunning = false; window.clearInterval(timerInterval); state.secondsLeft = TOTAL_SEC; updateTimerUI();
+    });
+    document.getElementById('btn-scratchpad-toggle').addEventListener('click', () => {
+      document.getElementById('scratchpad-panel').classList.toggle('hidden');
+    });
+    const scratchEl = document.getElementById('scratchpad-text');
+    scratchEl.value = state.scratch;
+    scratchEl.addEventListener('input', e => {
+      state.scratch = e.target.value; SafeStore.set('physcore_w2_scratch', state.scratch);
+    });
+    document.getElementById('btn-clear-scratch').addEventListener('click', () => {
+      state.scratch = ''; scratchEl.value = ''; SafeStore.set('physcore_w2_scratch', '');
+    });
+    document.getElementById('btn-formula-drawer').addEventListener('click', () => {
+      const dr = document.getElementById('formula-drawer');
+      dr.classList.remove('hidden');
+      renderMathSafe(document.getElementById('drawer-body'));
+    });
+    document.getElementById('btn-close-drawer').addEventListener('click', () => {
+      document.getElementById('formula-drawer').classList.add('hidden');
+    });
+    document.getElementById('formula-drawer').addEventListener('click', e => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+    });
+    document.getElementById('btn-submit-score').addEventListener('click', () => {
+      state.timerRunning = false; window.clearInterval(timerInterval);
+      state.showScore = true; renderAll();
+    });
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      SafeStore.set('physcore_theme_shared', state.theme); applyTheme();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('load', () => {
+      renderMathSafe(document.getElementById('problem-container'));
+      renderMathSafe(document.getElementById('drawer-body'));
+    });
+  </script>
+</body>
+</html>

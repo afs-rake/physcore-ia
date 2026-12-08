@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysCore IA — Widget 1: Interactive Module Mastery & Summary Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F172A',
+            indigoBrand: '#4F46E5',
+            cyanAccent: '#06B6D4',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; margin: 0.4rem 0; }
+    .katex { font-size: 1.02em; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+  <div id="app" class="w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Header & Mastery Progress Bar -->
+    <header class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.2"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"></ellipse>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+              FI-1101 Fisika Dasar IA · ITB (Weeks 5–11)
+            </div>
+            <h1 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
+              Module Mastery &amp; Summary Explorer
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono font-bold">
+            <span id="mastery-counter" class="text-emerald-600 dark:text-emerald-400">0 / 7</span>
+            <span class="text-slate-500 dark:text-slate-400 ml-1">Modul Dikuasai</span>
+          </div>
+          <button id="theme-toggle" type="button" aria-label="Toggle Light/Dark Mode" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <span id="theme-icon"></span>
+            <span id="theme-label">Light</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Progres Penguasaan Total (21 Indikator: Konsep · Rumus · Hitung)</span>
+          <span id="mastery-pct" class="font-mono font-bold text-indigo-600 dark:text-cyan-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="mastery-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout: Sidebar (Desktop) / Strip (Mobile) + Active Module View -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Navigation Sidebar -->
+      <nav aria-label="Pilih Modul Kuliah" class="lg:col-span-4 xl:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-2.5 sm:p-3">
+        <div class="hidden lg:block px-2 pb-2 mb-1 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Daftar 7 Modul UAS
+        </div>
+        <div id="module-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0 custom-scroll"></div>
+      </nav>
+
+      <!-- Active Module Content Panel -->
+      <main id="module-content" class="lg:col-span-8 xl:col-span-9 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 sm:p-6 space-y-6 min-w-0">
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Safe Storage Wrapper for Google Sites Sandboxed Iframes
+    const SafeStore = (() => {
+      const mem = Object.create(null);
+      return {
+        get(key, fallback) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            return raw !== null ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return key in mem ? mem[key] : fallback;
+          }
+        },
+        set(key, val) {
+          mem[key] = val;
+          try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+        }
+      };
+    })();
+
+    const MODULES = [
+      {
+        id: 'w05',
+        week: 'Week 5',
+        shortTitle: 'Momentum & Roket',
+        title: 'Pusat Massa, Momentum Linear, Impuls & Sistem Massa Variabel',
+        slideCount: '68 Slide · FI-1101 Silabus',
+        phenomena: ['Cangkir Kopi Parabola COM', 'Koral Pantai Botutonu’o (Kontinuum)', 'Demo COM MIT', 'Impuls Pemukul Baseball', 'Tumbukan Biliar 2D', 'Roket Kimia vs Mesin Ion'],
+        bigPicture: String.raw`Gerak translasi benda tegar yang berputar liar tetap diringkas oleh satu titik representatif: **pusat massa (\(\text{com}\))** yang mengikuti \(\sum\vec{F} = M\vec{a}_{\text{com}}\). Pada tumbukan dalam sistem terisolasi (\(\sum\vec{F}=0\)), momentum sistem \(\vec{p}_{\text{sys}}\) dan kecepatan \(\vec{v}_{\text{com}}\) selalu kekal. Bila massa sistem berubah seperti roket, hukum dasar \(\sum\vec{F} = d\vec{p}/dt\) langsung menurunkan persamaan roket Tsiolkovsky.`,
+        formulas: [
+          {
+            name: 'Pusat Massa Diskrit (3D)',
+            tex: String.raw`\vec{r}_{\text{com}} = \frac{1}{M}\sum_{i=1}^{N} m_i \vec{r}_i = x_{\text{com}}\hat{x} + y_{\text{com}}\hat{y} + z_{\text{com}}\hat{z}`,
+            cond: 'Berlaku untuk sistem N partikel (unit vektor slide: x̂, ŷ, ẑ).'
+          },
+          {
+            name: 'Pusat Massa Kontinu & Homogen',
+            tex: String.raw`x_{\text{com}} = \frac{1}{M}\int_V x\,dm \;\xrightarrow{\rho = \text{konstan}}\; \frac{1}{V}\int x\,dV`,
+            cond: 'Bentuk 1/V ∫ x dV HANYA berlaku jika rapat massa ρ homogen.'
+          },
+          {
+            name: 'Momentum Sistem & Hukum II Newton',
+            tex: String.raw`\vec{p}_{\text{sys}} = M\vec{v}_{\text{com}}, \qquad \sum\vec{F} = \frac{d\vec{p}_{\text{sys}}}{dt} = M\vec{a}_{\text{com}}`,
+            cond: 'Reduksi ke M a_com HANYA berlaku jika massa total M konstan.'
+          },
+          {
+            name: 'Teorema Impuls–Momentum',
+            tex: String.raw`\vec{J} = \int_{t_i}^{t_f}\vec{F}(t)\,dt = \Delta\vec{p}, \qquad J = F_{\text{avg}}\Delta t`,
+            cond: 'Impuls = luas di bawah kurva F(t) terhadap t selama kontak tumbukan.'
+          },
+          {
+            name: 'Tumbukan 1D Tidak Lenting Sempurna',
+            tex: String.raw`v_{x,f} = \frac{m_1}{m_1+m_2}v_{1x,i} + \frac{m_2}{m_1+m_2}v_{2x,i}`,
+            cond: 'Sistem terisolasi, kedua benda menyatu; energi kinetik TIDAK kekal.'
+          },
+          {
+            name: 'Tumbukan 1D Lenting Sempurna (Umum)',
+            tex: String.raw`v_{1x,f} = \frac{m_1-m_2}{m_1+m_2}v_{1x,i} + \frac{2m_2}{m_1+m_2}v_{2x,i}, \quad v_{2x,f} = \frac{2m_1}{m_1+m_2}v_{1x,i} + \frac{m_2-m_1}{m_1+m_2}v_{2x,i}`,
+            cond: 'Momentum & KE kekal; berlaku (v1x,i - v2x,i) = (v2x,f - v1x,f). Limit target diam: m1=m2 tukar laju, m1≪m2 mantul -v1, m1≫m2 target 2v1.'
+          },
+          {
+            name: 'Tumbukan 2D Lenting (Target Diam)',
+            tex: String.raw`m_1 v_{1,i} = m_1 v_{1,f}\cos\theta_1 + m_2 v_{2,f}\cos\theta_2, \quad 0 = -m_1 v_{1,f}\sin\theta_1 + m_2 v_{2,f}\sin\theta_2`,
+            cond: 'Ditambah ½m1 v1,i² = ½m1 v1,f² + ½m2 v2,f² (3 persamaan, 7 variabel ⇒ min. 4 variabel harus diketahui).'
+          },
+          {
+            name: 'Sistem Massa Variabel (Persamaan Roket)',
+            tex: String.raw`m\frac{dv}{dt} = -v_e\frac{dm}{dt} \implies \Delta v = -v_e\ln\!\left(\frac{m}{m_0}\right), \quad m(t) = m_0 e^{-\Delta v/v_e}`,
+            cond: 'Ruang bebas gaya luar; m_p(t) = m0 - m(t). Benchmark slide: roket kimia v_e ~ 2500–4500 m/s, mesin ion v_e ~ 10⁵ m/s.'
+          }
+        ],
+        variables: [
+          { sym: String.raw`\vec{r}_{\text{com}}, \vec{v}_{\text{com}}, \vec{a}_{\text{com}}`, desc: 'Posisi, kecepatan & percepatan pusat massa', unit: 'm, m/s, m/s²' },
+          { sym: String.raw`\vec{p}, \vec{p}_{\text{sys}}, \vec{J}`, desc: 'Momentum partikel, momentum sistem & impuls', unit: 'kg·m/s (N·s)' },
+          { sym: String.raw`v_{1x,i}, v_{2x,i}, v_{1x,f}, v_{2x,f}`, desc: 'Komponen kecepatan x bertanda sebelum & sesudah tumbukan', unit: 'm/s' },
+          { sym: String.raw`m_0, m(t), m_p(t), v_e`, desc: 'Massa awal, sisa, propelan roket & laju gas buang', unit: 'kg, m/s' }
+        ],
+        playbook: [
+          'Step 1 — Cek Isolasi Sistem: Jika gaya luar neto nol, langsung kunci kekekalan momentum (p_sys,i = p_sys,f) dan v_com = konstan.',
+          'Step 2 — Tetapkan Arah Positif Sumbu-x: Berikan tanda minus secara eksplisit untuk benda yang bergerak ke kiri (misal skenario tumbukan head-on pada Slide 49).',
+          'Step 3 — Pilih Jalur Aljabar Cepat: Untuk tumbukan lenting 1D, padukan kekekalan momentum dengan kecepatan relatif (v1x,i − v2x,i) = (v2x,f − v1x,f) daripada mengkuadratkan energi kinetik.',
+          'Step 4 — Uji Limit Fisis: Cek apakah m1 = m2, m1 ≪ m2, atau m1 ≫ m2 memberi perilaku fisis yang masuk akal untuk mendeteksi salah tanda.'
+        ],
+        traps: [
+          'Melupakan tanda vektor saat benda memantul: bola +v memantul −v memiliki |Δp| = 2mv, BUKAN nol!',
+          'Memakai x_com = (1/V)∫x dV pada benda tidak homogen padahal ρ = ρ(x) tidak konstan.',
+          'Pada tumbukan 2D (Slide 63), sudut θ1 diukur di BAWAH sumbu +x sehingga komponen y memiliki tanda minus: 0 = −m1 v1,f sin θ1 + m2 v2,f sin θ2.',
+          'Pada roket, dm/dt bernilai negatif (massa berkurang) sehingga tanda minus pada Δv = −v_e ln(m/m0) justru menghasilkan Δv positif.'
+        ]
+      },
+      {
+        id: 'w06',
+        week: 'Week 6',
+        shortTitle: 'Rotasi I & Inersia',
+        title: 'Gerak Rotasi Part I — Kinematika Sudut, Vektor 3D & Momen Inersia',
+        slideCount: '42 Slide · FI-1101 Silabus',
+        phenomena: ['Lintasan Konsentris Elemen Benda Tegar', 'Kaidah Tangan Kanan', 'Non-Komutatif Rotasi 3D (R1+R2 ≠ R2+R1)', 'Penurunan Kartesius a_t + a_cp', 'Tabel 6 Momen Inersia', 'Teorema Sumbu Sejajar'],
+        bigPicture: String.raw`Modul Week 6 murni membangun fondasi kinematika dan inersia rotasi (belum membahas torsi). Semua elemen massa benda tegar berbagi nilai \(\theta, \omega, \alpha\) yang sama, sementara besaran linearnya membesar sebanding jari-jari \(r_i\). Hambatan benda terhadap percepatan sudut ditentukan oleh **momen inersia** \(I = \int r^2\,dm\), yang dapat digeser ke poros sejajar berjarak \(l\) dari pusat massa melalui **Teorema Sumbu Sejajar** \(I = I_{\text{com}} + l^2 M\).`,
+        formulas: [
+          {
+            name: 'Definisi Kinematika Sudut',
+            tex: String.raw`\theta = \frac{s}{r}\;(\text{rad}), \qquad \omega = \frac{d\theta}{dt}, \qquad \alpha = \frac{d\omega}{dt}`,
+            cond: 'θ WAJIB dalam radian agar s = rθ berlaku.'
+          },
+          {
+            name: 'Integrasi & Percepatan Sudut Konstan',
+            tex: String.raw`\omega(t) = \omega_0 + \int_{t_0}^{t}\alpha(t)\,dt, \quad \xrightarrow{\alpha=\text{konstan}} \omega(t) = \omega_0 + \alpha t, \quad \theta(t) = \theta_0 + \omega_0 t + \frac{1}{2}\alpha t^2`,
+            cond: 'Dua bentuk aljabar kanan HANYA berlaku jika α konstan dan t0 = 0.'
+          },
+          {
+            name: 'Jembatan Skalar & Vektor 3D',
+            tex: String.raw`v_t = r\omega, \; a_t = r\alpha, \; a_{\text{cp}} = \frac{v_t^2}{r} = r\omega^2, \quad \vec{v}_t = \vec{\omega}\times\vec{r}, \; \vec{a}_t = \vec{\alpha}\times\vec{r}`,
+            cond: 'Total percepatan linear adalah penjumlahan vektor a = a_t + a_cp; arah ω dan α ikut Kaidah Tangan Kanan (CCW ⇒ +ẑ).'
+          },
+          {
+            name: 'Energi Kinetik Rotasi & Momen Inersia',
+            tex: String.raw`K = \frac{1}{2}I\omega^2, \qquad I = \sum_i m_i r_i^2 = \int r^2\,dm`,
+            cond: 'r_i adalah jarak tegak lurus elemen massa terhadap sumbu rotasi.'
+          },
+          {
+            name: 'Tabel Momen Inersia Benda Homogen (Slide 37)',
+            tex: String.raw`I_{\text{ann}} = \tfrac{1}{2}M(R_{\text{in}}^2+R_{\text{out}}^2), \; I_{\text{sil}} = \tfrac{1}{2}MR^2, \; I_{\text{btg}} = \tfrac{1}{12}ML^2, \; I_{\text{bola}} = \tfrac{2}{5}MR^2, \; I_{\text{kulit}} = \tfrac{2}{3}MR^2`,
+            cond: 'Semua melalui sumbu simetri pusat massa (distribusi massa seragam).'
+          },
+          {
+            name: 'Teorema Sumbu Sejajar (Parallel-Axis)',
+            tex: String.raw`I = I_{\text{com}} + l^2 M \qquad (l^2 = l_x^2 + l_y^2)`,
+            cond: 'WAJIB mulai dari I_com (poros pusat massa) karena ∫x dm = ∫y dm = 0 hanya nol di COM.'
+          }
+        ],
+        variables: [
+          { sym: String.raw`\theta, \omega, \alpha`, desc: 'Posisi sudut, kecepatan sudut & percepatan sudut', unit: 'rad, rad/s, rad/s²' },
+          { sym: String.raw`v_t, a_t, a_{\text{cp}}`, desc: 'Laju tangensial, percepatan tangensial & sentripetal', unit: 'm/s, m/s²' },
+          { sym: String.raw`I, I_{\text{com}}, l`, desc: 'Momen inersia, momen inersia COM & jarak antar poros sejajar', unit: 'kg·m², m' },
+          { sym: String.raw`K`, desc: 'Energi kinetik rotasi', unit: 'J' }
+        ],
+        playbook: [
+          'Step 1 — Konversi Satuan Sudut: Ubah rpm ke rad/s (× 2π/60) dan derajat ke radian (× π/180) sebelum menghitung besaran linear.',
+          'Step 2 — Pisahkan a_t dan a_cp: Hitung a_t = rα (mengubah laju) dan a_cp = rω² (mengubah arah), lalu a_tot = √(a_t² + a_cp²).',
+          'Step 3 — Dekomposisi Momen Inersia: Pecah benda komposit ke bentuk dasar (silinder, batang, bola), cari I_com masing-masing, geser ke poros target dengan I = I_com + l²M, lalu jumlahkan.'
+        ],
+        traps: [
+          'Rotasi 3D berhingga BUKAN vektor (Slide 16–19): urutan putaran mengubah posisi akhir (R1 + R2 ≠ R2 + R1). Hanya rotasi infinitesimal dθ yang bersifat vektor!',
+          'Melompat langsung antar dua poros bukan pusat massa: I2 ≠ I1 + l12² M! Selalu kembali ke I_com dulu.',
+          '⚠️ ERRATUM SLIDE 37 (Kanan-Atas): Untuk silinder PEJAL diputar terhadap sumbu melintang tengah, slide tercetak ½MR² + 1/12 ML². Rumus eksak silinder pejal adalah ¼MR² + 1/12 ML² (½MR² + 1/12 ML² adalah milik kulit silinder tipis!).'
+        ]
+      },
+      {
+        id: 'w07',
+        week: 'Week 7',
+        shortTitle: 'Rotasi II & Rolling',
+        title: 'Gerak Rotasi Part II — Torsi, Momentum Sudut, Kesetimbangan & Menggelinding',
+        slideCount: '52 Slide · FI-1101 Silabus',
+        phenomena: ['Bukti Vector Triple-Product τ = Iα', 'Peringatan Titik Acuan Slide 23', 'Kesetimbangan Statik Planar', 'Pure Rolling = Rotasi + Translasi', 'Poros Sesaat P (v_top = 2v_com)', 'Silinder di Bidang Miring'],
+        bigPicture: String.raw`Torsi \(\vec{\tau} = \vec{r}\times\vec{F}\) mengubah momentum sudut \(\vec{L}\) (\(\sum\vec{\tau} = d\vec{L}/dt = I\vec{\alpha}\)). Modul ini memegang bobot tertinggi di Ujian 2 ITB karena memuat **Kesetimbangan Statik Benda Tegar** (Soal 2) dan **Gerak Menggelinding Tanpa Slip** (Soal 1), di mana titik kontak \(P\) diam sesaat (\(v_P = 0\)), puncak roda melaju \(2v_{\text{com}}\), dan gaya gesek statis \(\vec{f}_s\) memutar benda tanpa mendisipasi energi mekanik.`,
+        formulas: [
+          {
+            name: 'Torsi & Lengan Momen',
+            tex: String.raw`\vec{\tau} = \vec{r}\times\vec{F}, \qquad \tau = (r\sin\phi)F = r_\perp F`,
+            cond: 'Konvensi bidang xy (Slide 33): berlawanan jarum jam (CCW) positif, searah jarum jam (CW) negatif.'
+          },
+          {
+            name: 'Momentum Sudut & Hukum II Newton Rotasi',
+            tex: String.raw`\vec{\ell} = \vec{r}\times\vec{p}, \quad L_z = I\omega, \qquad \sum\vec{\tau} = \frac{d\vec{L}}{dt} = I\vec{\alpha}`,
+            cond: 'Jika COM dipercepat, acuan WAJIB di COM (Slide 23). Iα berlaku untuk benda tegar tak terdeformasi (v_r,i = 0).'
+          },
+          {
+            name: 'Kekekalan Momentum Sudut',
+            tex: String.raw`\sum\vec{\tau} = 0 \implies \vec{L}_i = \vec{L}_f \implies I_i\vec{\omega}_i = I_f\vec{\omega}_f`,
+            cond: 'Berlaku bila resultan torsi eksternal terhadap poros sama dengan nol.'
+          },
+          {
+            name: 'Usaha, Energi & Daya Rotasi',
+            tex: String.raw`W = \int_{\theta_i}^{\theta_f}\tau\,d\theta = \Delta K = \frac{1}{2}I\omega_f^2 - \frac{1}{2}I\omega_i^2, \qquad P = \tau\omega`,
+            cond: 'Analogi langsung dengan gerak translasi 1D (Slide 30).'
+          },
+          {
+            name: 'Kesetimbangan Statik Planar',
+            tex: String.raw`\sum F_x = 0, \qquad \sum F_y = 0, \qquad \sum\tau_z = 0`,
+            cond: 'Benda dalam keadaan diam (v = 0, ω = 0); poros torsi bebas dipilih di titik paling menguntungkan.'
+          },
+          {
+            name: 'Menggelinding Murni (Tanpa Slip)',
+            tex: String.raw`v_{\text{com}} = r\omega, \quad a_{\text{com}} = r\alpha, \quad K = \frac{1}{2}I_P\omega^2 = \frac{1}{2}I_{\text{com}}\omega^2 + \frac{1}{2}mv_{\text{com}}^2`,
+            cond: 'HANYA berlaku saat tidak slip (gesekan statis f_s; I_P = I_com + mr²). Jika slip, gesekan menjadi f_k dan rumus ini BATAL!'
+          },
+          {
+            name: 'Menggelinding Murni Menuruni Bidang Miring',
+            tex: String.raw`a_{\text{com},x} = \frac{g\sin\theta}{1 + \frac{I_O}{mr^2}}, \qquad \mu_{s,\min} = \frac{I_O/(mr^2)}{1 + I_O/(mr^2)}\tan\theta`,
+            cond: 'Turun akibat gravitasi tanpa slip (silinder pejal: a = ⅔g sin θ, μ_s,min = ⅓ tan θ).'
+          }
+        ],
+        variables: [
+          { sym: String.raw`\vec{\tau}, r_\perp`, desc: 'Vektor torsi & lengan gaya tegak lurus', unit: 'N·m, m' },
+          { sym: String.raw`\vec{\ell}, \vec{L}, L_z`, desc: 'Momentum sudut partikel, sistem & komponen aksial', unit: 'kg·m²/s' },
+          { sym: String.raw`I_{\text{com}} (I_O), I_P`, desc: 'Momen inersia pusat massa & terhadap titik kontak P', unit: 'kg·m²' },
+          { sym: String.raw`\vec{f}_s, \vec{f}_k`, desc: 'Gaya gesek statis (tanpa slip) vs kinetis (slip)', unit: 'N' }
+        ],
+        playbook: [
+          'Playbook Menggelinding Bidang Miring (Soal 1 UAS): (1) Gambar FBD (F_g ke bawah, F_N tegak lurus, f_s KE ATAS bidang) → (2) ΣF = Ma ⇒ Mg sin θ − f_s = Ma → (3) Στ = Iα ⇒ f_s R = I(a/R) → (4) Uji syarat batas f_s ≤ μ_s Mg cos θ → (5) Cari laju di dasar lewat Kekekalan EM: MgH = ½Mv² + ½I(v/R)²!',
+          'Playbook Kesetimbangan Statik (Soal 2 UAS): (1) Letakkan mg tepat di posisi pusat massa x → (2) Tulis ΣF_x = 0 dan ΣF_y = 0 → (3) Pilih poros O di salah satu ujung tali/engsel agar gaya tak diketahui langsung tereliminasi → (4) Selesaikan Στ_O = 0.'
+        ],
+        traps: [
+          'JANGAN langsung ganti f_s = μ_s N pada gerak menggelinding! Nilai f_s = μ_s N hanya berlaku pada kondisi batas minimum tepat akan tergelincir.',
+          'Kesalahan arah sumbu torsi (Slide 52): Bila +x diambil turun bidang miring, maka rotasi searah jarum jam (CW) harus konsisten diambil positif agar a_com,x = +rα.',
+          'Double-counting KE: ½I_P ω² SUDAH memuat energi kinetik translasi + rotasi — jangan ditambah ½mv_com² lagi!',
+          'Peringatan Slide 23: Jika COM dipercepat, persamaan Στ = dL/dt WAJIB dievaluasi terhadap pusat massa.'
+        ]
+      },
+      {
+        id: 'w08',
+        week: 'Week 8',
+        shortTitle: 'Elastisitas',
+        title: 'Elastisitas — Tegangan, Regangan, Kurva Stress–Strain & 3 Modulus',
+        slideCount: '7 Slide · FI-1101 Silabus',
+        phenomena: ['Deformasi Kecil Silinder', 'Tensile vs Shearing vs Hydraulic Stress', 'Kurva Stress–Strain (Titik a, b, c, d)', 'Batas Linear Elastis vs Plastis Permanen'],
+        bigPicture: String.raw`Setiap bahan padat yang menerima **tegangan** (*stress*, gaya per satuan luas) akan mengalami **regangan** (*strain*, deformasi relatif). Pada daerah linear elastis (\(a \to b\)) di kurva *stress–strain*, berlaku **Hukum Hooke** linear dengan konstanta bahan berupa **Modulus Young (\(E\)/\(Y\))**, **Modulus Geser (\(G\))**, dan **Modulus Bulk (\(B\))** sebelum mencapai *yield strength* (\(c\)) dan *ultimate strength / fracture* (\(d\)).`,
+        formulas: [
+          {
+            name: 'Tegangan Tarik / Tekan (Modulus Young)',
+            tex: String.raw`\frac{F}{A} = E\frac{\Delta L}{L} \iff \Delta L = \frac{FL}{AE}`,
+            cond: 'Hanya berlaku di daerah linear elastis (a–b). Catatan: Soal Ujian 2 memakai simbol Y untuk E.'
+          },
+          {
+            name: 'Tegangan Geser (Modulus Geser / Shear)',
+            tex: String.raw`\frac{F}{A} = G\frac{\Delta x}{L}`,
+            cond: 'Gaya F tangensial sejajar permukaan luas A; slide memakai simbol L untuk tinggi silinder.'
+          },
+          {
+            name: 'Tegangan Hidrolik (Modulus Bulk)',
+            tex: String.raw`p = B\frac{\Delta V}{V} \qquad \left(\text{bentuk bertanda: } B = -\frac{\Delta p}{\Delta V/V}\right)`,
+            cond: 'Tekanan seragam dari segala arah; tanda minus memastikan B > 0 saat tekanan naik menyusutkan volume.'
+          }
+        ],
+        variables: [
+          { sym: String.raw`F/A\;(\sigma)`, desc: 'Tegangan (stress) tarik, tekan, atau geser', unit: 'N/m² (Pa)' },
+          { sym: String.raw`\Delta L/L,\; \Delta x/L,\; \Delta V/V`, desc: 'Regangan (strain) linear, geser & volume', unit: 'tak berdimensi' },
+          { sym: String.raw`E\;(Y),\; G,\; B`, desc: 'Modulus Young, Modulus Geser & Modulus Bulk', unit: 'N/m² (Pa)' },
+          { sym: String.raw`A = \pi r^2`, desc: 'Luas penampang kawat/silinder berjari-jari r', unit: 'm²' }
+        ],
+        playbook: [
+          'Step 1 — Pilih Modulus yang Tepat: Gaya tegak lurus tarik/tekan ⇒ E (atau Y); gaya menyamping sejajar permukaan ⇒ G; tekanan segala arah ⇒ B.',
+          'Step 2 — Konversi Luas Penampang ke SI: Untuk kawat silinder berjari-jari r (dalam mm), tulis A = πr² dengan 1 mm = 10⁻³ m ⇒ r² dalam 10⁻⁶ m².',
+          'Step 3 — Pertahankan Simbol π Bila Diminta: Pada Soal 2c UAS ITB ("nyatakan dalam π"), sederhanakan pecahan eksak seperti Δl = (1/4π) × 10⁻² m tanpa membulatkan π.'
+        ],
+        traps: [
+          'Tertukar jari-jari r dengan diameter d pada A = πr² = ¼πd² — salah faktor 4×!',
+          'Lupa mengkuadratkan pangkat sepuluh saat menghitung (2 × 10⁻³ m)² = 4 × 10⁻⁶ m².',
+          'Salah membedakan titik pada kurva Stress–Strain (Slide 5–6): b = batas elastis linear, c = yield strength (mulai deformasi permanen), d = ultimate strength (patah).'
+        ]
+      },
+      {
+        id: 'w09',
+        week: 'Week 9',
+        shortTitle: 'Osilasi (GHS)',
+        title: 'Gerak Osilasi — GHS, Bandul Torsi/Fisis, Proyeksi UCM, Teredam & Paksaan',
+        slideCount: '58 Slide · FI-1101 Silabus',
+        phenomena: ['Ansatz Eksponensial & Rumus Euler', 'Bandul Torsi (κ)', 'Bandul Fisis Batang Homogen', 'Proyeksi Gerak Melingkar (UCM)', '3 Rezim Redaman Dashpot', 'Resonansi & Daya Paksaan Sinusoidal'],
+        bigPicture: String.raw`Setiap sistem dengan gaya/torsi pemulih linear memenuhi \(\ddot{x} + \omega^2 x = 0\) dengan solusi kosinus \(x(t) = x_0\cos(\omega t + \phi)\) yang identik dengan proyeksi gerak melingkar beraturan pada sumbu-\(x\). Selain sistem pegas dan bandul (sederhana, torsi, fisis), slide Week 9 menurunkan secara penuh 3 rezim **osilasi teredam** (\(b \lesseqqgtr 2\sqrt{mk}\)) dan **osilasi paksaan** dengan daya disipasi rata-rata maksimum pada **resonansi** (\(\omega_e = \sqrt{k/m}\)).`,
+        formulas: [
+          {
+            name: 'PDB & Kinematika GHS (Pegas)',
+            tex: String.raw`\frac{d^2x}{dt^2} + \frac{k}{m}x = 0 \implies x(t) = x_0\cos(\omega t+\phi), \quad v = -x_0\omega\sin(\omega t+\phi), \quad a = -x_0\omega^2\cos(\omega t+\phi)`,
+            cond: 'Gaya pemulih F_P = −(kΔx)x̂; periode T = 2π/ω = 2π√(m/k) tidak bergantung amplitudo.'
+          },
+          {
+            name: 'Energi Mekanik Total GHS',
+            tex: String.raw`E = K + U_P = \frac{1}{2}mv^2 + \frac{1}{2}kx^2 = \frac{1}{2}mx_0^2\omega^2 = \frac{1}{2}kx_0^2`,
+            cond: 'Konstan tanpa redaman; U_P maks di x = ±x0, K maks di x = 0.'
+          },
+          {
+            name: 'Bandul Torsi (Angular SHM)',
+            tex: String.raw`\tau = -\kappa\theta \implies \omega = \sqrt{\frac{\kappa}{I}}, \qquad T = 2\pi\sqrt{\frac{I}{\kappa}}`,
+            cond: 'Tidak butuh aproksimasi sudut kecil; κ bergantung panjang, diameter & bahan kawat.'
+          },
+          {
+            name: 'Bandul Fisis & Bandul Sederhana',
+            tex: String.raw`T_{\text{fisis}} = 2\pi\sqrt{\frac{I}{lmg}}\;(I = I_{\text{com}} + l^2m), \qquad T_{\text{sederhana}} = 2\pi\sqrt{\frac{l}{g}}, \qquad T_{\text{batang}} = 2\pi\sqrt{\frac{2l_r}{3g}}`,
+            cond: 'WAJIB sudut kecil (sin θ ≈ θ rad); l = jarak poros ke COM (batang di ujung: l = l_r/2, I = ⅓ml_r²).'
+          },
+          {
+            name: 'GHS Teredam (Damped SHM — Underdamped)',
+            tex: String.raw`\frac{d^2x}{dt^2} + \frac{b}{m}\frac{dx}{dt} + \frac{k}{m}x = 0 \implies x(t) = x_0 e^{-\frac{b}{2m}t}\cos(\omega_D t + \phi), \quad \omega_D = \sqrt{\frac{k}{m} - \frac{b^2}{4m^2}}`,
+            cond: 'Underdamped: b < 2√(mk); Critical: b = 2√(mk); Overdamped: b > 2√(mk).'
+          },
+          {
+            name: 'Osilasi Paksaan & Daya Rata-Rata',
+            tex: String.raw`x_{\text{ss}}(t) = A_1\cos(\omega_e t) + A_2\sin(\omega_e t), \qquad P_{e,\text{avg}} = \frac{1}{2}A_2\omega_e F_{e,\max}`,
+            cond: 'Steady-state (t→∞) berosilasi di frekuensi paksaan ω_e; resonansi daya saat ω_e = √(k/m).'
+          }
+        ],
+        variables: [
+          { sym: String.raw`x_0\;(x_m),\; \phi\;(\varphi_0)`, desc: 'Amplitudo osilasi & sudut fasa awal', unit: 'm, rad' },
+          { sym: String.raw`\omega, f, T`, desc: 'Frekuensi sudut, frekuensi & periode', unit: 'rad/s, Hz, s' },
+          { sym: String.raw`\kappa, l, l_r`, desc: 'Konstanta torsi, jarak poros–COM & panjang batang', unit: 'N·m/rad, m' },
+          { sym: String.raw`b, \omega_D, \omega_e, F_{e,\max}`, desc: 'Koefisien redaman, ω teredam, ω paksaan & amplitudo gaya luar', unit: 'kg/s, rad/s, N' }
+        ],
+        playbook: [
+          'Step 1 — Parameter Dasar (Soal 4a UAS): Hitung ω = √(k/m), lalu x_m = v_max / ω.',
+          'Step 2 — Kunci Kuadran Fasa φ0: Evaluasi x(0) = x_m cos φ0 DAN tanda kecepatan v(0) = −ωx_m sin φ0! Jika x(0)=0 dan v(0) = −v_max, maka sin φ0 = +1 ⇒ φ0 = +π/2.',
+          'Step 3 — Waktu Positif Pertama (Soal 4b): Bila cabang sudut 0 memberi t < 0, geser ke cabang 2π (contoh: 10t + π/2 = 2π ⇒ t = 3π/20 s).',
+          'Step 4 — Shortcut Rasio Energi U = nK (Soal 4c): E = (n+1)K = ½kx_m² ⇒ langsung dapat v = v_max / √(n+1) dan |x| = x_m √(n/(n+1)).'
+        ],
+        traps: [
+          'Salah kuadran φ0: fasa positif +π/2 menggeser kurva kosinus ke KIRI sehingga saat t=0 benda melewati x=0 menuju arah x-negatif.',
+          'Memasukkan panjang total batang l_r ke penyebut T = 2π√(I/lmg) — padahal l adalah jarak poros ke COM (l_r/2)!',
+          '⚠️ ERRATA SLIDE WEEK 9: (1) Slide 49–51 (overdamping) mencetak tanda + di dalam akar √(b²/4m² + k/m) — yang benar secara matematis WAJIB tanda MINUS √(b²/4m² − k/m); (2) Slide 44 mendefinisikan γ² = b/m, lalu Slide 54–55 mengubahnya diam-diam menjadi γ = b/(2m); (3) Slide 45 (critical damping) menghilangkan suku t·e^(−bt/2m) yang diperlukan bila v(0) = 0.'
+        ]
+      },
+      {
+        id: 'w10',
+        week: 'Week 10',
+        shortTitle: 'Gelombang & Bunyi',
+        title: 'Gelombang Mekanik — Tali, Superposisi, Fasor, Gelombang Berdiri, Bunyi & Doppler',
+        slideCount: '51 Slide · FI-1101 Silabus',
+        phenomena: ['PDE Gelombang & Pemisahan Variabel', 'PE & KE Maksimum di y = 0', 'Metode Fasor Amplitudo Beda', '6 Harmonik Tali Ujung Terikat', 'Gelombang Tekanan Bunyi Δp', 'Efek Doppler (P/S)'],
+        bigPicture: String.raw`Gelombang mekanik merambatkan energi tanpa memindahkan medium secara neto, diatur oleh **persamaan gelombang linear** dengan laju rambat yang semata ditentukan medium (\(v = \sqrt{F_T/\mu}\) pada tali; \(v = \sqrt{B/\rho}\) pada bunyi). Linearitas persamaan ini memunculkan **interferensi** (termasuk metode **fasor**), **gelombang berdiri** dengan simpul/perut tetap, serta pergeseran frekuensi **Efek Doppler**.`,
+        formulas: [
+          {
+            name: 'PDE Gelombang Tali & Gelombang Berjalan',
+            tex: String.raw`\frac{\partial^2 y}{\partial x^2} - \frac{\mu}{F_T}\frac{\partial^2 y}{\partial t^2} = 0 \implies y(x,t) = y_m\cos(kx \pm \omega t + \phi)`,
+            cond: 'Amplitudo kecil (linear); (−) merambat ke +x, (+) merambat ke −x. Laju rambat v = ω/k = λf = √(F_T/μ).'
+          },
+          {
+            name: 'Daya Rata-Rata Gelombang Tali',
+            tex: String.raw`P_{\text{avg}} = 2\left(\frac{dK}{dt}\right)_{\text{avg}} = \frac{1}{2}\mu v(\omega y_m)^2`,
+            cond: 'Daya potensial elastis sama besar dengan daya kinetik; K & U keduanya maksimum di y = 0.'
+          },
+          {
+            name: 'Interferensi & Metode Fasor',
+            tex: String.raw`y_m^2 = (y_{m,1}+y_{m,2}\cos\phi)^2 + (y_{m,2}\sin\phi)^2, \quad \tan\beta = \frac{y_{m,2}\sin\phi}{y_{m,1}+y_{m,2}\cos\phi}`,
+            cond: 'Bila y_m,1 = y_m,2 = y_m ⇒ 2y_m cos(φ/2) cos(kx−ωt+φ/2). Konstruktif φ = ±2nπ (ΔL = nλ); destruktif φ = ±(2n+1)π (ΔL = (n+½)λ).'
+          },
+          {
+            name: 'Gelombang Berdiri & Resonansi Tali',
+            tex: String.raw`y_{\text{slide}} = 2y_m\cos(kx)\cos(\omega t), \quad y_{\text{UAS5}} = 2y_m\sin(kx)\cos(\omega t), \quad f = n\frac{v}{2L}\;(n=1,2,3\dots)`,
+            cond: 'Jarak 2 simpul atau 2 perut berdekatan selalu λ/2; perhatikan posisi x=0 bergantung fungsi cos(kx) vs sin(kx)!'
+          },
+          {
+            name: 'Gelombang Bunyi: Laju, Tekanan & Intensitas',
+            tex: String.raw`v = \sqrt{\frac{B}{\rho}}, \quad \Delta p = \Delta p_m\sin(kx-\omega t+\phi), \quad \Delta p_m = v\rho s_m\omega, \quad I = \frac{P_S}{4\pi r^2} = \frac{1}{2}\rho v\omega^2 s_m^2`,
+            cond: 'Tekanan Δp beda fasa 90° terhadap simpangan s(x,t) = s_m cos(kx−ωt+φ); taraf intensitas β = (10 dB) log10(I/I0); φ = 2π(ΔL/λ).'
+          },
+          {
+            name: 'Efek Doppler (Notasi P = Pengamat, S = Sumber)',
+            tex: String.raw`f_P = f_s\frac{v \pm v_P}{v \pm v_S}`,
+            cond: 'Aturan fisik (Slide 47–51): +v_P mendekati S, −v_P menjauhi S; −v_S mendekati P, +v_S menjauhi P.'
+          }
+        ],
+        variables: [
+          { sym: String.raw`y_m, s_m, \Delta p_m`, desc: 'Amplitudo transversal, longitudinal & tekanan bunyi', unit: 'm, m, Pa' },
+          { sym: String.raw`k = 2\pi/\lambda,\; \omega = 2\pi f`, desc: 'Bilangan gelombang & frekuensi sudut', unit: 'rad/m, rad/s' },
+          { sym: String.raw`F_T, \mu, B, \rho`, desc: 'Tegangan tali, rapat massa linear, modulus bulk & massa jenis', unit: 'N, kg/m, Pa, kg/m³' },
+          { sym: String.raw`I, \beta, f_P, f_s, v_P, v_S`, desc: 'Intensitas, taraf intensitas, frekuensi & laju Pengamat/Sumber', unit: 'W/m², dB, Hz, m/s' }
+        ],
+        playbook: [
+          'Playbook Superposisi & Kurva Gelombang Berdiri (Soal 5 UAS): (1) Cocokkan y1 + y2 dengan identitas trigonometri di halaman terakhir ujian → (2) Tulis amplitudo lokal bergantung posisi A(x) secara eksplisit → (3) Cari antinode dari |sin(kx)|=1 atau |cos(kx)|=1 → (4) Evaluasi cos(ωt0) pada waktu yang diminta sebelum mensketsa minimal 1 panjang gelombang λ = 2π/k.',
+          'Playbook Bunyi & Doppler: Pisahkan tanda mendekat (menaikkan f_P ⇒ +v_P atau −v_S) dan menjauh (menurunkan f_P ⇒ −v_P atau +v_S); cek beda lintasan skalar ΔL = |r2 − r1|.'
+        ],
+        traps: [
+          'JEBAKAN KLASIK cos(kx) vs sin(kx): Di Slide Week 10 (jumlah kosinus), x=0 adalah ANTINODE (x = nλ/2). Di Soal 5 Ujian 2 (jumlah sinus), x=0 adalah NODE dan antinode di x = (2n+1)λ/4 = 1, 3, 5 m! Jangan menghafal buta!',
+          'Energi potensial tali berjalan (Slide 17–18): Pada gelombang tali berjalan, K dan U keduanya MAKSIMUM di y = 0 dan NOL di puncak y = ±y_m — berkebalikan dari pegas GHS!',
+          'Slide 51 menulis ± di pembilang DAN penyebut rumus Doppler — pastikan memilih tanda dari arah gerak relatif (mendekat ⇒ f_P naik).',
+          'Catatan Slide 44: Beda lintasan adalah selisih jarak skalar |r2 − r1|, bukan panjang vektor |r⃗2 − r⃗1|.'
+        ]
+      },
+      {
+        id: 'w11',
+        week: 'Week 11',
+        shortTitle: 'Mekanika Fluida',
+        title: 'Mekanika Fluida — Statika, Pipa-U, Pascal, Archimedes, Bernoulli & Bendungan',
+        slideCount: '36 Slide · FI-1101 Silabus',
+        phenomena: ['Rayleigh-Plateau Instability (ITB 2018)', 'Efek Leidenfrost', 'Lid-Driven Cavity (Re = 60)', 'Paradoks Hidrostatik Çengel', 'Pipa-U Minyak (ρ_M) & Air (ρ_A)', 'Gaya & Torsi Bendungan (Dam)'],
+        bigPicture: String.raw`Fluida tidak dapat menahan tegangan geser saat diam, sehingga tekanan statis hanya bergantung kedalaman \(y\) (\(P(y) = P_0 + \rho g y\)) dalam satu fluida terhubung kontinu — memunculkan Hukum Pascal, Gaya Apung Archimedes, dan gaya/torsi bendungan. Saat fluida ideal mengalir tunak, kekekalan massa dan usaha-energi menghasilkan **Kontinuitas** dan **Persamaan Bernoulli** (\([\text{bɛʁˈnuli}]\)).`,
+        formulas: [
+          {
+            name: 'Tekanan Hidrostatik Absolut, Gauge & Integral',
+            tex: String.raw`P(y) = P_0 + \int_{y_0}^{y}\rho g\,dy \;\xrightarrow{\rho=\text{konstan}}\; P(y) = P_0 + \rho g y, \quad P_{\text{gauge}} = \rho g y`,
+            cond: 'Fluida diam, +y KE BAWAH dari permukaan; sama pada kedalaman sama HANYA dalam satu fluida kontinu (P_H ≠ P_I).'
+          },
+          {
+            name: 'Pipa-U Dua Fluida Tak Tercampur',
+            tex: String.raw`\rho_M y_M = \rho_A y_A \implies y_A = \frac{\rho_M}{\rho_A}y_M`,
+            cond: 'Kedua ujung terbuka ke P0; acuan diambil di batas antar-fluida (M = Minyak, A = Air, ρ_M < ρ_A).'
+          },
+          {
+            name: 'Hukum Pascal (Dongkrak Hidrolik)',
+            tex: String.raw`\Delta P_1 = \Delta P_2 \implies \frac{F_2}{F_1} = \frac{A_2}{A_1}`,
+            cond: 'Fluida tertutup inkompresibel pada ketinggian piston sama.'
+          },
+          {
+            name: 'Prinsip Archimedes, Berat Semu & Mengapung',
+            tex: String.raw`F_A = \rho_f g V_{s,\text{sub}}, \qquad T = W - F_A, \qquad \gamma = \frac{V_{s,\text{sub}}}{V_s} = \frac{\rho_s}{\rho_f}`,
+            cond: '+y KE ATAS; V_s,sub adalah volume TERCELUP. Melayang jika ρ_f = ρ_s; mengapung jika 0 < γ < 1.'
+          },
+          {
+            name: 'Kontinuitas & Persamaan Bernoulli',
+            tex: String.raw`A_1 v_1 = A_2 v_2, \qquad P_1 + \frac{1}{2}\rho v_1^2 + \rho g y_1 = P_2 + \frac{1}{2}\rho v_2^2 + \rho g y_2`,
+            cond: '4 Asumsi Fluida Ideal (Slide 24): tunak, inkompresibel, non-viskos, irrotasional; +y KE ATAS.'
+          },
+          {
+            name: 'Gaya & Torsi Hidrostatik Bendungan (Dam)',
+            tex: String.raw`F_h = \frac{1}{2}\rho g W D^2, \qquad \tau_h = \frac{1}{6}\rho g W D^3, \qquad r_{\text{eff}} = \frac{\tau_h}{F_h} = \frac{1}{3}D`,
+            cond: 'Memakai tekanan gauge ρgy (P0 saling meniadakan); r_eff = ⅓D diukur KE ATAS dari dasar pivot O.'
+          }
+        ],
+        variables: [
+          { sym: String.raw`\rho_f, \rho_s, \rho_M, \rho_A`, desc: 'Massa jenis fluida, padatan, minyak & air', unit: 'kg/m³' },
+          { sym: String.raw`P, P_0, F_A, T`, desc: 'Tekanan absolut, atmosfer (≈10⁵ Pa), gaya apung & berat semu', unit: 'Pa, N' },
+          { sym: String.raw`V_s, V_{s,\text{sub}}, \gamma`, desc: 'Volume total, volume tercelup & fraksi tercelup', unit: 'm³, —' },
+          { sym: String.raw`W, D, F_h, \tau_h, r_{\text{eff}}`, desc: 'Lebar bendungan, kedalaman air, gaya, torsi & lengan efektif', unit: 'm, N, N·m, m' }
+        ],
+        playbook: [
+          'Playbook Penimbangan Silinder (Soal 3 UAS): (1) Konversi luas & volume segera (1 cm² = 10⁻⁴ m², 1 cm³ = 10⁻⁶ m³) → (2) W = ρ_s V_s g → (3) F_A = ρ_air V_sub g dan berat semu T = W − F_A → (4) Gaya tekan alas WAJIB masukkan P0: F = (P0 + ρ_air g h)A!',
+          'Playbook Pipa-U & Aliran: Di Pipa-U tarik garis horizontal pada batas fluida terbawah; di aliran pipa cari v2 dari A1 v1 = A2 v2 dulu baru masukkan ke Bernoulli.'
+        ],
+        traps: [
+          'JEBAKAN FATAL SOAL 3b UAS: Melupakan P0 = 10⁵ Pa saat menghitung gaya tekan air pada alas silinder! P0 A = 100 N + ρghA = 0,5 N ⇒ 100,5 N (hilang 4 poin jika hanya tulis 0,5 N).',
+          'Perubahan arah sumbu +y dalam satu bab: Statika & Bendungan memakai +y KE BAWAH (P = P0 + ρgy), sedangkan Bernoulli & Archimedes memakai +y KE ATAS!',
+          'Paradoks Hidrostatik (Slide 14): Dua titik berkedalaman sama memiliki tekanan sama HANYA jika dihubungkan satu fluida kontinu (P_H di raksa ≠ P_I di air).',
+          'Lengan momen bendungan r_eff = ⅓D diukur dari DASAR bendungan O ke atas (= ⅔D di bawah permukaan air).'
+        ]
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { key: 'konsep', label: 'Sudah Paham Konsep' },
+      { key: 'rumus', label: 'Hafal Rumus & Syarat' },
+      { key: 'hitung', label: 'Siap Hitung Soal UAS' }
+    ];
+
+    let state = {
+      activeId: SafeStore.get('physcore_w1_active', 'w05'),
+      checks: SafeStore.get('physcore_w1_checks', {}),
+      playbookOpen: SafeStore.get('physcore_w1_playbook', true),
+      theme: SafeStore.get('physcore_theme_shared', 'dark')
+    };
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+      document.getElementById('theme-icon').innerHTML = isDark
+        ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    }
+
+    function getModuleCheckedCount(modId) {
+      return CHECKLIST_ITEMS.filter(item => !!state.checks[`${modId}_${item.key}`]).length;
+    }
+
+    function isModuleMastered(modId) {
+      return getModuleCheckedCount(modId) === CHECKLIST_ITEMS.length;
+    }
+
+    function formatRichText(str) {
+      return str
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/\*([^*]+?)\*/g, '<em class="italic">$1</em>');
+    }
+
+    function renderMathSafe(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false,
+          strict: false
+        });
+      }
+    }
+
+    function renderProgress() {
+      const masteredMods = MODULES.filter(m => isModuleMastered(m.id)).length;
+      const totalItems = MODULES.length * CHECKLIST_ITEMS.length;
+      const doneItems = MODULES.reduce((acc, m) => acc + getModuleCheckedCount(m.id), 0);
+      const pct = Math.round((doneItems / totalItems) * 100);
+      document.getElementById('mastery-counter').textContent = `${masteredMods} / ${MODULES.length}`;
+      document.getElementById('mastery-pct').textContent = `${pct}%`;
+      document.getElementById('mastery-bar').style.width = `${pct}%`;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('module-nav');
+      nav.innerHTML = MODULES.map(m => {
+        const active = m.id === state.activeId;
+        const count = getModuleCheckedCount(m.id);
+        const mastered = count === 3;
+        return `
+          <button type="button" data-mod="${m.id}" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition-all shrink-0 lg:w-full border ${
+            active
+              ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+              : 'bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-cyan-500/50'
+          }">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono font-bold uppercase ${active ? 'text-cyan-200' : 'text-indigo-600 dark:text-cyan-400'}">${m.week}</div>
+              <div class="text-xs sm:text-sm font-bold truncate">${m.shortTitle}</div>
+            </div>
+            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg shrink-0 ${
+              mastered
+                ? (active ? 'bg-emerald-400/25 text-emerald-100' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400')
+                : (active ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400')
+            }">${mastered ? '✓ 3/3' : `${count}/3`}</span>
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('button[data-mod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeId = btn.dataset.mod;
+          SafeStore.set('physcore_w1_active', state.activeId);
+          renderAll();
+        });
+      });
+    }
+
+    function renderModuleContent() {
+      const mod = MODULES.find(m => m.id === state.activeId) || MODULES[0];
+      const container = document.getElementById('module-content');
+      const allChecked = isModuleMastered(mod.id);
+
+      container.innerHTML = `
+        <!-- Module Title & Mastery Checklist -->
+        <div class="space-y-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">${mod.week}</span>
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${mod.slideCount}</span>
+              </div>
+              <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">${mod.title}</h2>
+            </div>
+            <button type="button" id="btn-toggle-all-mod" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
+              allChecked
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                : 'bg-indigo-600 hover:bg-indigo-500 border-indigo-500 text-white'
+            }">
+              ${allChecked ? '✓ Modul Dikuasai' : 'Tandai 3/3 Siap'}
+            </button>
+          </div>
+
+          <!-- Interactive 3-Item Checklist -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${CHECKLIST_ITEMS.map(item => {
+              const key = `${mod.id}_${item.key}`;
+              const checked = !!state.checks[key];
+              return `
+                <button type="button" data-check="${key}" aria-pressed="${checked}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all text-left ${
+                  checked
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50'
+                }">
+                  <span class="w-4 h-4 rounded flex items-center justify-center shrink-0 ${checked ? 'bg-emerald-500 text-white' : 'border border-slate-400 dark:border-slate-600'}">
+                    ${checked ? '✓' : ''}
+                  </span>
+                  <span>${item.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Slide Phenomena Tags -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${mod.phenomena.map(p => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 border border-cyan-500/20">${p}</span>`).join('')}
+          </div>
+        </div>
+
+        <!-- 1. Big Picture -->
+        <section class="space-y-2">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">1. Big Picture (Inti Konsep)</h3>
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+            ${formatRichText(mod.bigPicture)}
+          </div>
+        </section>
+
+        <!-- 2. Core Formula Matrix -->
+        <section class="space-y-2.5">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">2. Core Formula Matrix &amp; Syarat Keberlakuan</h3>
+          <div class="space-y-2.5">
+            ${mod.formulas.map(f => `
+              <div class="rounded-xl p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${f.name}</span>
+                </div>
+                <div class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-cyan-100 overflow-x-auto">
+                  $$${f.tex}$$
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 border-l-2 border-cyan-500 pl-2.5">${f.cond}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 3. Variable & Unit Legend -->
+        <section class="space-y-2.5">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">3. Legenda Variabel &amp; Satuan SI</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-950 text-[11px] font-mono uppercase text-slate-600 dark:text-slate-400">
+                <tr>
+                  <th class="px-3.5 py-2.5">Simbol</th>
+                  <th class="px-3.5 py-2.5">Makna Fisis</th>
+                  <th class="px-3.5 py-2.5">Satuan SI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                ${mod.variables.map(v => `
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="px-3.5 py-2 font-semibold text-indigo-700 dark:text-cyan-300 whitespace-nowrap">\\(${v.sym}\\)</td>
+                    <td class="px-3.5 py-2 text-slate-700 dark:text-slate-200">${v.desc}</td>
+                    <td class="px-3.5 py-2 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${v.unit}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Toggleable Problem-Solving Playbook -->
+        <section class="rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/25 overflow-hidden">
+          <button type="button" id="btn-toggle-playbook" aria-expanded="${state.playbookOpen}" class="w-full flex items-center justify-between gap-2 px-4 py-3 text-left font-bold text-xs sm:text-sm text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100/60 dark:hover:bg-indigo-900/30 transition-colors">
+            <span>4. Problem-Solving Playbook (Resep Algoritmik Esai UAS)</span>
+            <span class="font-mono text-xs">${state.playbookOpen ? '▲ Tutup' : '▼ Buka'}</span>
+          </button>
+          <div class="${state.playbookOpen ? 'block' : 'hidden'} px-4 pb-4 pt-1 space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 border-t border-indigo-200/70 dark:border-indigo-500/20">
+            ${mod.playbook.map(step => `<div class="p-2.5 rounded-lg bg-white/85 dark:bg-slate-900/80 border border-indigo-200/60 dark:border-indigo-500/20 leading-relaxed">${step}</div>`).join('')}
+          </div>
+        </section>
+
+        <!-- 5. Exam Traps & Errata Callout -->
+        <section class="rounded-xl p-4 sm:p-5 bg-rose-50/80 dark:bg-rose-950/25 border border-rose-300/80 dark:border-rose-500/35 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            5. Jebakan Khas UAS &amp; Peringatan Slide ITB
+          </div>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-rose-950 dark:text-rose-100 leading-relaxed">
+            ${mod.traps.map(t => `<li>${t}</li>`).join('')}
+          </ul>
+        </section>
+      `;
+
+      // Bind Checklists
+      container.querySelectorAll('button[data-check]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.check;
+          state.checks[k] = !state.checks[k];
+          SafeStore.set('physcore_w1_checks', state.checks);
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-toggle-all-mod').addEventListener('click', () => {
+        const target = !isModuleMastered(mod.id);
+        CHECKLIST_ITEMS.forEach(item => { state.checks[`${mod.id}_${item.key}`] = target; });
+        SafeStore.set('physcore_w1_checks', state.checks);
+        renderAll();
+      });
+
+      document.getElementById('btn-toggle-playbook').addEventListener('click', () => {
+        state.playbookOpen = !state.playbookOpen;
+        SafeStore.set('physcore_w1_playbook', state.playbookOpen);
+        renderModuleContent();
+      });
+
+      renderMathSafe(container);
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderProgress();
+      renderNav();
+      renderModuleContent();
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      SafeStore.set('physcore_theme_shared', state.theme);
+      applyTheme();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('load', () => renderMathSafe(document.getElementById('module-content')));
+  </script>
+</body>
+</html>

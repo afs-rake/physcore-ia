@@ -1,0 +1,18 @@
+{
+  "name": "PhysCore IA — Final Exam Mastery Hub",
+  "short_name": "PhysCore IA",
+  "description": "Platform mobile-first persiapan Ujian 2 / UAS Fisika Dasar IA (FI-1101): 7 modul silabus, simulasi CBT 120 menit + rubrik CPMK, 22 flashcard, 42 rumus, dan 4 kalkulator verifikasi.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
